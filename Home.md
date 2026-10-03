@@ -1,3 +1,3 @@
-Welcome to the swatplus wiki!
+Welcome to the OWSI swatplus wiki!
 
-- [Releases](releases.md)
+- [Release Summary Information](releases.md)
