@@ -1,15 +1,16 @@
 # CSU-OWSI/swatplus (formerly odav/swatplus) — Source and Reference-Data Changes by Release
 
-**Releases 61.0.2.60-odav through 61.0.2.106-odav**
+**Releases 61.0.2.60-odav through 61.0.2.107-odav**
 
 | | |
 |---|---|
 | Repository | `github.com/CSU-OWSI/swatplus` (moved from `github.com/odav/swatplus`; tags keep the `-odav` suffix) |
-| Range | `61.0.2.60-odav` (2025-10-14) … `61.0.2.106-odav` (2026-09-29) |
-| Releases covered | 49 (`.60`, the `.60.1`/`.60.2` hotfixes, `.61`–`.106`) |
-| Pull requests | 85 CSU-OWSI PRs (#75–#159 and #161; #91 and #160 were never merged), plus 59 swat-model/swatplus PRs that reached `main` through syncs |
+| Range | `61.0.2.60-odav` (2025-10-14) … `61.0.2.107-odav` (2026-12-04) |
+| Releases covered | 50 (`.60`, the `.60.1`/`.60.2` hotfixes, `.61`–`.107`) |
+| Pull requests | 95 CSU-OWSI PRs (#75–#159 and #161–#171; #91 and #160 were never merged), plus 96 swat-model/swatplus PRs that reached `main` through syncs (59 to `.106`, 37 in `.107`), and four direct swat-model `dev` commits in `.107` |
+| History | `main` was rebuilt on swat-model `dev` before `.107` (swat-model PR #380). Tags `.60`–`.106` are unchanged, but `.91`–`.106` are no longer ancestors of `main`. See §3 `.107` |
 | Scope | `src/` and `refdata/` (named `data/` before `.61`) only |
-| Compiled | 2026-10-05 (`.90`–`.105` first compiled 2026-09-04) |
+| Compiled | 2026-12-04 (`.60`–`.106` compiled 2026-10-05; `.90`–`.105` first compiled 2026-09-04) |
 
 **Two numbering spaces.** "PR #n" with no qualifier is a CSU-OWSI (ex-odav) pull request.
 Pull requests from `github.com/swat-model/swatplus` are always written "swat-model PR #n" or
@@ -24,10 +25,13 @@ was live at that release. The `codes.bsn` key is `carbon`; the code variable is 
 | `.60`–`.69` | static | C-FARM partial stub (fertilizer, manure, grazing, burn blocks; no decomposition) | CENTURY (original port) | — |
 | `.70`–`.78` | static | C-FARM stub | CENTURY (original port) | **CSU CENTURY** (new at `.70`) |
 | `.79`–`.105` | static | **CSU CENTURY** (was 3) | silently no carbon model | silently no carbon model |
-| `.106` → | static | C-FARM, reserved, silently no carbon model | **CENTURY** (swat-model/dev numbering) | — |
+| `.106`–`.107` | static | C-FARM, reserved, silently no carbon model | **CENTURY** (swat-model/dev numbering) | — |
 
 A deck that does not change `carbon` across `.79` or `.106` still runs to completion, with no
 error message, but without the carbon model it was written for. See §2.A.
+
+**"Still present at `.106`"** in the release sections and §4 is as written for the `.60`–`.106`
+edition of this document. §3 `.107`, part 6, gives the status of each of those defects at `.107`.
 
 ---
 
@@ -84,6 +88,7 @@ error message, but without the carbon model it was written for. See §2.A.
 | **[.104](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.104-odav)** | 2026-09-02 | #158 | 4 | +45 / −8 | 0 | — | Code | **`soil%zmx` rooting-depth ratchet fixed** |
 | **[.105](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.105-odav)** | 2026-09-02 | #159 | 4 | +45 / −29 | 0 | — | Code | **Residue harvest targeted to one plant; residue creation below `bm_min` fixed** |
 | **[.106](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.106-odav)** | 2026-09-29 | #161 | 127 | +4242 / −2590 | 51 (49 renamed) | +3 / −3 | Code + data | **swat-model dev sync: CENTURY becomes `carbon = 2`; `carbon = 1` silently runs nothing** |
+| **[.107](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.107-odav)** | 2026-12-04 | #162–#171 | 97 | +1997 / −919 | 5 | +343 / −335 | Code + data | **History rebuilt on swat-model dev; new C factor and plant partitioning (with defects); `plants.plt` 58-column layout; CENTURY manure N conserved** |
 
 **Moves output** separates the two independent reasons a run can change. **Code** — a
 `src/` change alters results for *any* deck meeting the stated condition, including yours.
@@ -94,7 +99,7 @@ deck selects (`.60`, `.60.1`, `.62`, `.66`, `.70`–`.72`, `.85`, `.98`). Sectio
 full; §4.2 flags fixture retunes (`.61`, `.64`, `.74`, `.79`, `.84`, `.93`) that the
 `refdata ±` counts hide.
 
-Releases are listed in version order. `.60.1` and `.60.2` were published on 2026-03-23, between
+`.107` has no executables attached (§3). Releases are listed in version order. `.60.1` and `.60.2` were published on 2026-03-23, between
 `.74` and `.75`, from a hotfix branch (`60b`) cut from `.60`. No later tag contains them; their
 fixes reached `main` independently (§3).
 
@@ -102,7 +107,7 @@ fixes reached `main` independently (§3).
 
 ## 2. Cross-cutting themes
 
-The 49 releases group into eleven threads. Threads A–D run through the whole range; E–K are
+The 50 releases group into eleven threads. Threads A–D run through the whole range; E–K are
 narrower.
 
 **A. Carbon-mode numbering** *(.70, .79, .106; PRs #105, #106, #120, #161)*
@@ -127,7 +132,7 @@ initialization of the release that produced it**; initial pools did not have a s
 before `.94`.
 
 **C. Residue, decomposition and the per-plant residue model**
-*(.61, .64, .65, .67, .68, .80, .86, .93, .95, .97, .105)*
+*(.61, .64, .65, .67, .68, .80, .86, .93, .95, .97, .105, .107)*
 swat-model #145 (in `.61`, in no CSU PR) moved residue to a per-plant model and shipped five
 defects: `cswat = 0` mineralization credited surface-residue N/P to every soil layer daily
 (fixed `.65`); tillage and biomix copied surface residue into the soil without debiting the
@@ -136,17 +141,22 @@ entering the litter pools; a dimensionally wrong N/P split; and a mis-indexed re
 line (to `.97`). `.64` then stopped CENTURY surface-residue decomposition entirely until `.67`. From
 `.86` the structural pool was rebuilt from lignin every day, creating and destroying carbon with
 no CO₂ flux until `.93`. `.95` (non-lignin tracking) and `.97` (above/below-ground split) finished
-the rework, and `.105` targeted residue harvest to one plant.
+the rework, and `.105` targeted residue harvest to one plant. `.107` brings swat-model's
+rewrite of plant partitioning, leaf senescence and dormancy, which changes what reaches the
+residue pools for every deck and carries several defects (§3 `.107`). It also brings a debug
+line that pins `cswat = 0` surface-residue decay to `decr_min`.
 
-**D. swat-model/swatplus synchronisation** *(.61, .67, .74, .79, .84, .86, .101, .106)*
-Eight releases carry large swat-model syncs, and **most of the non-carbon behaviour change in
+**D. swat-model/swatplus synchronisation** *(.61, .67, .74, .79, .84, .86, .101, .106, .107)*
+Nine releases carry large swat-model syncs, and **most of the non-carbon behaviour change in
 the range came in this way, often under a CSU PR title that does not mention it**. Notable
 contents: water allocation rewritten twice (`.61` `.wro` format break; `.74` new actions and readers;
 `.106` new file names); recall rewritten (`.74`, which shipped the day-1 recall crash that `.99`
 fixed); gwflow rewritten (`.84`, 27 files); stream temperature from a new `ch_temp` model (`.84`);
 the USLE C factor reformulated for every deck (`.79`); SWAT-deg channel, pesticide and paddy
-rewrites (`.106`). `.101` is the rel-62 merge and `.106` the dev big-sync; both are compatibility
-breaks.
+rewrites (`.106`); the C factor reformulated again, a new channel bank-erosion model and the
+58-column `plants.plt` (`.107`). `.101` is the rel-62 merge, `.106` the dev big-sync and `.107`
+a rebuild of `main` on swat-model `dev`; all three are compatibility breaks. In `.107` none of
+the synced work is named in the release body.
 
 **E. Tillage and biological mixing** *(.73–.89; PRs #109–#111, #114, #116–#118, #122–#124, #127, #133)*
 A continuous rework of how tillage and earthworm mixing scale CENTURY decomposition. It started
@@ -155,7 +165,7 @@ ramp (`.81`), soil-moisture decay of the tillage factor (`.82`), consolidation f
 freeze handling (`.88`). Several intermediate releases shipped short-lived defects: `tf` never
 assigned (`.75`), stale `zz` (`.75`–`.76`), a debug line forcing layer 3 to −1 °C (`.77`), and a
 deep-tillage effect zeroed after one day (`.81`, probable). The boundary-layer stale-temperature
-read introduced at `.83` is still present at `.106`.
+read introduced at `.83` is still present at `.107`.
 
 **F. Carbon-pool initialization rework — Mathers** *(.90 → .94; PRs #135, #136, #137, #138, #144, #145)*
 Not six independent changes but **one feature introduced and then debugged over five
@@ -166,19 +176,22 @@ the passive pool, and two unit errors plus a stale-variable read are fixed. `.94
 first internally consistent version. Every PR in the arc has an empty body; §3 opens that
 stretch with a reconstruction.
 
-**G. Manure and grazing** *(.79, .84, .87, .95, .96, .98; PRs #120, #125, #132, #146–#148, #150)*
+**G. Manure and grazing** *(.79, .84, .87, .95, .96, .98, .107; PRs #120, #125, #132, #146–#148, #150, #166, #167)*
 `pl_manure` was rewritten on `manure_om` at `.84`, where structural C was quadratic in the
-application rate; `.87` fixed that and introduced a `meta_n` unit error that is still present
-at `.106`. In `pl_graze`, `pl_manure` and `pl_fert`, non-lignin structural C went into a nitrogen
+application rate; `.87` fixed that and introduced a `meta_n` unit error, together with a
+structural-N line that credited 1.5× the applied organic N; PR #167 fixed both at `.107`, and
+PR #166 stopped `pl_fert` inventing carbon for organic fertilizer. In `pl_graze`, `pl_manure` and `pl_fert`, non-lignin structural C went into a nitrogen
 field, losing ~82.5% of it, until `.95`. From `.96` the `graz` operation routes through
 `pl_manure` with the manure databases, surface-only. swat-model #191 (`.84`) removed a
 "`cswat == 1` C-FARM" block from `pl_graze` that under CSU numbering was live CENTURY code.
 
-**H. CENTURY nitrogen conservation** *(.67 → .99, .86 → .102; PRs #153, #156)*
-Both defects that minted nitrogen were introduced inside this range. `.67` (swat-model #161)
+**H. CENTURY nitrogen conservation** *(.67 → .99, .86 → .102, .87 → .107; PRs #153, #156, #167)*
+The two defects that minted nitrogen in decomposition were introduced inside this range. `.67` (swat-model #161)
 started moving the whole net-mineralization excess from nitrate to ammonium every day; `.99`
 fixed it. `.86` introduced the `co2fstr` lignin + non-lignin sum that was passed to both
-structural flows; `.102` fixed it together with the `EFCO2` typo and the s1→s3 C:N.
+structural flows; `.102` fixed it together with the `EFCO2` typo and the s1→s3 C:N. A third,
+on the input side, came from `pl_manure` at `.87`: applied organic N reached the soil pools
+1.5 times over until PR #167 (`.107`).
 Together these are the most calibration-significant work in the range.
 
 **I. Soil-test input** *(.60.2, .64, .81, .101, .103)*
@@ -4355,6 +4368,485 @@ including this document's earlier sections.
 > water allocation, recall or wetlands. Those fixtures therefore **cannot exercise** most of
 > what this release changes.
 
+### [61.0.2.107-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.107-odav) — 2026-12-04
+
+**[PR #162](https://github.com/CSU-OWSI/swatplus/pull/162) / [#163](https://github.com/CSU-OWSI/swatplus/pull/163)** — *Fixed manure_db names and removed unneeded document* ·
+**[PR #164](https://github.com/CSU-OWSI/swatplus/pull/164) / [#168](https://github.com/CSU-OWSI/swatplus/pull/168)** — *Correct the calculation of prf_swc in hru_cpool_stat* ·
+**[PR #165](https://github.com/CSU-OWSI/swatplus/pull/165) / [#169](https://github.com/CSU-OWSI/swatplus/pull/169)** — *check_inputs.py runs from anywhere* ·
+**[PR #166](https://github.com/CSU-OWSI/swatplus/pull/166) / [#170](https://github.com/CSU-OWSI/swatplus/pull/170)** — *fix_pl_fert calculation and assignments* ·
+**[PR #167](https://github.com/CSU-OWSI/swatplus/pull/167) / [#171](https://github.com/CSU-OWSI/swatplus/pull/171)** — *fix_pl_manure to handle manure through pl_manure instead of pl_fert*
+
+**Executables** — none. The release workflow run for the tag
+([47367081365](https://github.com/csu-owsi/swatplus/actions/runs/47367081365)) built
+linux/gnu, linux/ifx, mac arm64/gnu and windows/gnu successfully, but the mac x86_64/ifort job
+was never picked up by a GitHub-hosted runner ("not acquired … after multiple attempts"), the
+run failed, and the Release job that uploads assets was skipped. At the time of writing the
+release page has no downloads. Re-running the failed job should publish them.
+
+The release lists ten CSU PRs. They account for **7 source files**. The net tag diff is
+**97 source files, +1,997 / −919**, and 5 `refdata/` files (+343 / −335). The other 90
+source files are swat-model `dev` work from 2026-09-30 to 2026-11-28, and **none of it is
+named in the release body**. It includes a new USLE C factor, rewritten plant partitioning,
+senescence and dormancy, a new channel bank-erosion model, and a `plants.plt` layout that
+`.106`-era files no longer satisfy. This is the second consecutive release in which most of
+the change arrived through a sync rather than the PRs listed.
+
+#### 1. How the release was built: the history rewrite
+
+`.107` is not descended from `.106`. Between the two releases the repository's `main` was
+rebuilt on swat-model's history:
+
+1. **The big sync was squashed upstream.** `.106`'s content came from `393a3e3`, the head of
+   swat-model PR #254, which swat-model squash-merged as `23861d3` (identical tree; §3 `.106`).
+   The CSU fork's own history, including 1,097 rewritten copies of swat-model commits made
+   during earlier syncs, therefore stayed outside swat-model `dev`.
+2. **[swat-model PR #380](https://github.com/swat-model/swatplus/pull/380)** (Celray James
+   Chawanda, merged 2026-11-17, "Merge the csu-owsi fork history without duplicated
+   commits", replacing the closed [#365](https://github.com/swat-model/swatplus/pull/365))
+   merged the fork's `main` at `dae283f` (the `.106` tag) into `dev`, with each duplicate
+   replaced by its original and Frank Geter's late-May commits, which appeared twice, kept
+   once. It adds 157 of Frank's commits with original authorship and dates, plus 44 merges.
+   Its net change to `dev` is the two `wq_*` zero-residence guards (the PR #161 change that
+   `dev` lacked; §3 `.106`) and three notebook metadata lines.
+3. **csu-owsi `main` was reset to swat-model `dev`** at `43ce545` (2026-11-28), and the five
+   CSU PR pairs were merged on top (2026-12-02 to 2026-12-04). The tag commit is `2031db8`,
+   the merge of PR #171.
+
+Consequences for anyone working with the repository:
+
+- **The tags `.60`–`.106` are unchanged** (same commits as in §5). The tag commits of
+  `.60`–`.90` are ancestors of `.107`; those of `.60.1`, `.60.2` and `.91`–`.106` are not. Their
+  content is in `.107`, but through rewritten commits with different hashes (for example the
+  `.99` nitrate/ammonium fix is `5aa6ab1` under `.106` and `c4b4287` under `.107`).
+- **`git log 61.0.2.106-odav..61.0.2.107-odav` is misleading** (315 commits, most of them
+  Frank's July–September commits under their new hashes), and GitHub's compare view reports
+  the two tags as *diverged*, 315 ahead and 1,326 behind. The release body's "Full
+  Changelog" link compares against `.90`, the last tag that is an ancestor. **Only the tree
+  diff `.106` → `.107` is meaningful**, and it is what this section describes.
+- A clone that has `.106`-era branches will see them as unrelated to the new `main`. Rebase
+  or re-branch from `.107` rather than merging.
+
+Attribution of the net diff: `61.0.2.106-odav` → `43ce545` is swat-model's work (90 source,
+4 `refdata/` files); `43ce545` → `61.0.2.107-odav` is exactly the CSU PRs (7 source files,
+1 `refdata/` file, `test/check_inputs.py`, `sub_dict.txt`).
+
+#### 2. CSU changes: five fixes, each merged as a pair of PRs
+
+Each change was merged twice. First a contributor PR from `fgeter` went into a same-named
+branch on csu-owsi (#162, #164–#167). Then an `odav` PR merged that branch into `main`
+(#163, #168–#171). The second PR of each pair adds nothing beyond the first. Together they
+change **7 source files (+162 / −68)**, **1 `refdata/` file (±80)** and `test/check_inputs.py`, and
+delete the stray `sub_dict.txt` (599 lines) from the repository root.
+
+**[PR #166](https://github.com/CSU-OWSI/swatplus/pull/166) → [PR #170](https://github.com/CSU-OWSI/swatplus/pull/170)** — *fix_pl_fert calculation and assignments*
+
+`pl_fert` (the `fert` operation, the decision-table fertilizer action and continuous fertilization) changes in two ways.
+
+- **CENTURY (`carbon = 2`): no more invented carbon.** For a `fertilizer.frt` entry with
+  `forgn > 0` or `forgp > 0`, `.106` assumed a 10:1 C:N (`org_frt%c = forgn · frt_kg · 10`).
+  It put (1 − `rtof`) of that organic matter into slow humus and a second (1 − `rtof`) into the
+  metabolic and structural litter pools. The structural share was further copied 17.5% into
+  `lig` and 82.5% into `nonlig`. So the organic N and P credited to `hs` + `meta` + `str` was
+  2(1 − `rtof`) of the amount applied. That equals the application only at the default
+  `rtof = 0.5`, and `lig` received extra on top. The carbon had no source in the input,
+  because `fertilizer.frt` has no carbon column. From `.107` the organic N and P go to
+  **slow humus only** (`hs%n`, `hs%p`), and no carbon is added. Decks that apply manure-like
+  entries from `fertilizer.frt` with `fert` lose the carbon those applications used to add.
+- **Static carbon (`carbon = 0`): active humus P was being overwritten.** The line
+
+  ```fortran
+  -          soil1(j)%hact(l)%p = soil1(j)%hsta(l)%p + (1. - rtof) * fr_ly * frt_kg * fertdb(ifrt)%forgp
+  +          soil1(j)%hact(l)%p = soil1(j)%hact(l)%p + (1. - rtof) * fr_ly * frt_kg * fertdb(ifrt)%forgp
+  ```
+
+  replaced the active humus P of layers 1–2 with the *stable* humus P plus the new organic P,
+  every time a fertilizer with `forgp > 0` was applied. It dates from 2024-12-09 (`191fbcb`)
+  and is present at every release from `.60` to `.106`. Its effect depends on how far apart
+  the two pools are, but stable humus is normally the larger one, so labile organic P was
+  inflated at each organic-P application.
+
+The companion change is in `fert_parm_read`. It writes a warning to the diagnostics file for
+any `fertilizer.frt` entry that has `forgn > 0` and nutrient fractions summing to less than
+0.999. Such an entry is probably a manure, and its carbon is now not represented. The warning
+says to move it to `manure_om.frt` and apply it with `manu`. A pure synthetic fertilizer sums
+to 1.0, and a mineral blend has `forgn = 0`, so neither warns.
+
+**[PR #167](https://github.com/CSU-OWSI/swatplus/pull/167) → [PR #171](https://github.com/CSU-OWSI/swatplus/pull/171)** — *fix_pl_manure to handle manure through pl_manure instead of pl_fert*
+
+Three commits, all dated 2026-09-22.
+
+- **`pl_manure` conserves organic N (CENTURY).** This is the `meta_n` defect `.87` introduced
+  (§3, `.87`). `.106` set `meta_n = org_c · rtof · forgn · meta_fr`, kilograms of *carbon* times
+  a per-kilogram-of-*manure* fraction, and gave structural litter `fr_mass · forgn − meta_n`, the
+  whole application minus `meta_n`. Slow humus had already received (1 − `rtof`) of it. So
+  `hs` + `meta` + `str` received (2 − `rtof`) of the applied organic N, **1.5× at the default
+  `rtof = 0.5`**, and the metabolic share was shrunk by the factor `fcbn`. `.107` computes
+  `fresh_n = rtof · org_n`, gives `meta` `fresh_n · meta_fr` and `str` the rest of `fresh_n`.
+  The commit message's example (`mw_bf_sd`) gives 4.40 kg N/ha into the metabolic pool before
+  and 21.65 after. This moves output for **every CENTURY deck with a `manu` operation, a
+  decision-table `manure` action, or grazing** (grazing has gone through `pl_manure` since
+  `.96`). §3 `.87` described the `meta`/`str` split as N-conserving and listed the `hs`
+  credit separately as carried over. Taken together, `hs` + `meta` + `str` received 1.5× the
+  applied organic N at the default `rtof` from `.87` to `.106`. (The `man` pool is credited
+  with the full organic N as well, before and after, as a separate record.)
+- **Manure allocation goes through `pl_manure`.** `mallo_control` applied manure drawn from a
+  manure-allocation source with `pl_fert`, using the source's `fertilizer.frt` entry.
+  `manure_allocation_read` now also resolves the source name to a `manure_om.frt` entry
+  (through `manure_db.frt`'s `org_min` column, or directly), stops the run if it can't, and
+  `mallo_control` calls `pl_manure`. An unset application method now defaults to surface
+  application, where `chemapp_db(0)` would have buried it all in layer 2.
+- **Manure allocation could not run at all.** In `mallo_control`, both the first-of-month
+  production step and the availability test read `src(isrc)` while `isrc` was still 0. The
+  first manure transfer therefore stopped with an array-bound error on a bounds-checked build
+  (and read out of bounds otherwise). Later passes compared the previous demand's amount with
+  the previous source's storage. Production also added January's amount every month and
+  credited only one source. The rewrite loops over every source, uses `prod_mon(time%mo)`,
+  takes `min(demand, storage)`, and accumulates `withdr` across demands. No shipped deck has a
+  `manure_allo.mnu`, so only decks using manure allocation are affected.
+
+**[PR #164](https://github.com/CSU-OWSI/swatplus/pull/164) → [PR #168](https://github.com/CSU-OWSI/swatplus/pull/168)** — *Correct the calculation of prf_swc in hru_cpool_stat*
+
+Output only. The profile row (`soil_lyr = −1`) of `hru_cpool_stat.txt`/`.csv` summed each
+layer's `tot_sw` (mm/mm) and divided by profile depth (mm), so `prf_swc` came out near 10⁻³.
+It is now thickness-weighted, giving the depth-averaged volumetric water content (wilting
+point included).
+
+**[PR #162](https://github.com/CSU-OWSI/swatplus/pull/162) → [PR #163](https://github.com/CSU-OWSI/swatplus/pull/163)** — *Fixed manure_db names and removed unneeded document*
+
+`refdata/Ames_sub1/manure_db.frt`: 80 rows, the 16 entries each of regions `np`, `nw`, `se`,
+`sp` and `sw`, had a trailing underscore in their name (`np_bf_lq_`), so a `manu` operation or
+grazing record naming `np_bf_lq` matched nothing. Data only. Ames_sub1 grazes with
+`dairy_fr`/`beef_fr` and uses none of the renamed entries, so its output does not move. The "unneeded document" is `sub_dict.txt`,
+a Python-dict listing of subroutine file names in the repository root.
+
+**[PR #165](https://github.com/CSU-OWSI/swatplus/pull/165) → [PR #169](https://github.com/CSU-OWSI/swatplus/pull/169)** — *check_inputs.py can run from anywhere*
+
+Tooling only. `test/check_inputs.py --repo` now defaults to the repository the script lives in
+instead of the current directory.
+
+#### 3. swat-model `dev`: Jeff Arnold's direct commits and swat-model PR #293
+
+Four commits were pushed straight to swat-model `dev` by Jeff Arnold, with no PR and no
+description beyond the subject line: **`def20c0`** "C factor and water allocation bug fixes"
+(2026-09-30, 32 files), **`9360565`** "11/10 updates" (28 files), **`e8cbd13`** "Update
+sd_channel_module.f90" and **`d40ccc4`** "Bug fixes and plant partition updates" (2026-11-18,
+13 files). `def20c0` was made from an older copy of several files. It did not compile, and it
+undid swat-model #259's sediment-budget fixes. **[swat-model PR #293](https://github.com/swat-model/swatplus/pull/293)**
+(Taci Ugraskan, 2026-10-06) made `dev` compile again, restored #259, removed a `pk_rto = 1.`
+debug override that had come back (peak flow equal to the daily mean; the PR's Osu_1hru
+average-annual channel `sed_out` went 185 → 646 t/yr), added Jeff's `irr_wallo` decision-table
+action, and introduced the new `plants.plt` reader. The content below was reconstructed from
+the diffs and checked at `43ce545`. Several intermediate states were replaced by later
+commits; only what survives is described.
+
+**USLE C factor (all decks).** `ero_cfactor` drops both earlier methods (the `cvm_com`/`usle_c`
+minimum-C method and the cover/height method) and computes, per plant,
+
+```fortran
+rsd_sumfac = rsd_sumfac + 2. * pldb(idp)%ero_rsdfac * (pl_mass(j)%abg_rsd(ipl)%m + 1.) / 1000.
+ab_gr_t    = ab_gr_t    + pldb(idp)%ero_biofac * pl_mass(j)%ab_gr(ipl)%m / 1000.
+c          = Exp(-rsd_sumfac) * Exp(-ab_gr_t)
+```
+
+This is the third C-factor formulation in this series (`.79` was the second). The sub-daily
+path, `ero_ovrsed`, uses 1× `ero_rsdfac` where `ero_cfactor` uses 2×. `usle_c` is gone from
+`plants.plt` and from the calibration parameters (`cal_parm_select`'s `usle_c` is now `lmf_mat`).
+
+**Static-carbon residue decay (`carbon = 0`).** `rsd_decomp` now ends with
+
+```fortran
+          decr = pldb(idp)%rsdco_pl * ca * csf
+          decr = Max(bsn_prm%decr_min, decr)
+          decr = bsn_prm%decr_min
+```
+
+so **surface residue decays at the flat `decr_min` (default 0.01/day) on every day the soil
+is above 0 °C**, whatever the plant's `rsdco_pl`, C:N, temperature or moisture. The new
+temperature factor `cdg` above it is computed and overwritten. This looks like a debug line
+that was left in. It moves output for every `carbon = 0` deck, and through residue cover it
+also moves the new C factor. The CENTURY decomposition path (`cbn_surfrsd_decomp`) is not
+touched.
+
+**Plant partitioning, senescence and dormancy (all decks).**
+
+- `pl_partition` takes the leaf share of vegetative mass from a new parameter, `lmf_mat`
+  (`plants.plt` column 28, default 0.03), instead of the fixed 0.02 (perennial) and 0.30
+  (annual). Daily N and P uptake now fills seed first, then leaf (to twice the plant
+  concentration), then root, and the rest goes to stem. The proportional split of total N and P
+  is deleted.
+- In `pl_leaf_senes`, perennials move 60% of leaf N and P to stem, and leaf drop takes its N and
+  P from the leaf pool. At dormancy, perennials now drop only seed (`pl_dormant`).
+- A new plant type, **`herb_perennial`**, sends all above-ground mass to residue at dormancy
+  and 60% of its N and P to roots. No shipped deck uses it.
+- Perennial rooting depth (`pl_root_gro`) is now `1000 · rdmx · (1 − exp(−rt_depco · curyr_mat))`,
+  with new column `rt_depco` (column 50, default 0.2).
+- `plant_init` caps initial LAI at the `plants.plt` `blai`.
+- Community totals (`*_com`) are no longer updated in `mgt_killop`, `pl_burnop`,
+  `pl_leaf_senes` or `pl_dormant`. `pl_community` recomputes them daily.
+
+**Channel sediment (decks with SWAT-deg channels).** `sd_channel_sediment3` takes velocity from
+the rating curve (`rcurv%vel`). It adds a new bank-erosion model with critical velocity
+`0.8 · cov · 0.87 · exp(0.0202 · clay)`, `e_max = w_yr · chw / 3.65`, and logistic terms in
+v/v_cr and Q/Q_bf. Eroded length becomes the full channel length (was 0.25 · `chl`). The
+overbank fraction becomes `0.8 · Q³/(Q³ + Q_bf³)`. Sediment-budget output was reworked (see
+#269 below), and `channel_morphology_output` gained `ob_days`.
+
+**Hydrology and reservoirs (all decks).**
+
+- Canopy interception (`sq_canopyint`) now runs only under Green-Ampt (`gampt = 1`), so
+  curve-number decks have none.
+- In `et_act`, the LAI-based `ep_max` is computed only when `pet ≠ 1`, so Penman-Monteith
+  decks use `et_pot`'s value again. The soil/plant ET rescale uses a saved `et_max`.
+- In `res_initial`, the reservoir shape coefficient is `br1 = psa/pvol**0.9`
+  (was `(psa/pvol)**0.9`) and `lnvol` is real, not integer. swat-model fixed the same lines on
+  `main` as #386.
+
+**Time.**
+
+- The `print.prt` multi-interval average-annual printing (`aa_numint`/`aa_yrs`) is removed.
+  The count is still read, so old files load.
+- The average-annual divisor becomes `365 + num_leap/(nbyr − nyskip)` in real arithmetic.
+- The year-end `irr_yr` reset gains a southern-hemisphere (day 181) block; #384 fixed its
+  index.
+
+**Water allocation** (decks using `water_allocation.wro` only). Loop bounds in
+`wallo_transfer` are fixed. A premature `exit` in `water_use_read` is removed. Other-source
+withdrawals are converted to m³/day. The new `irr_wallo` action sums HRU demand per POU and
+checks it against the daily duty and the water available. **`water_allocation.wro` changes
+format**: the POD record's per-POU list loses its `pod_num` column, so older files are
+misread. No shipped fixture uses water allocation.
+
+**`plants.plt` format (compatibility break).** The reader went through two rewrites (#293,
+then `9360565`). At `.107`:
+
+| Deck | Columns accepted | Notes |
+|---|---|---|
+| `carbon = 2` | **58**: lignin `avg_lig_frac`, `ab_lig_frac`, `bg_lig_frac` in 54–56, `class` in 57 | Anything else stops the run, naming the plant |
+| `carbon ≠ 2` | 55 (with `class`); 54 (old editor layout) accepted with a `diagnostics.out` warning, `class = none` and default `lmf_mat`, `rt_depco`, `ero_rsdfac`, `ero_biofac` | A number in column 54 stops the run |
+
+Four columns change meaning: 28 `usle_c` → `lmf_mat` (labelled `leaf_bm_fr`), 50
+`frac_sw_gro` → `rt_depco`, 52 `rsd_pctcov` → `ero_rsdfac` (`rsd_cov`), 53 `rsd_covfac` →
+`ero_biofac` (`bio_cov`). **The `.101`–`.106` CENTURY layout (57 columns: lignin, no
+`class`) no longer loads with either `carbon` value.** A 55-column file written for the old
+meanings loads silently with the new ones; `plant_parm_read`'s own comments say so. #293's
+check that stopped the run on any short line was commented out again by `9360565` for
+`carbon ≠ 2`.
+
+Shipped fixtures: `Ames_sub1` and `Clayton` were converted to 58 columns. In the conversion,
+corn and soybean `lmf_mat` and `rt_depco` were set to 0, so `plantparm_init`'s defaults
+(0.03, 0.2) apply, and `rsd_cov`/`bio_cov` went 0.34–0.53/0.05 → 0.75/0.1. `Osu_1hru` was not
+converted. It is still 54 columns with `carbon = 0`, and it now loads through the
+old-layout path with a warning.
+
+`#293` also reads the lignin columns into `res_part_fracs` (structural = lignin/0.8,
+metabolic = the rest) for `cbn_rsd_transfer`. That is the only CENTURY-facing change in
+this part of the release. No `cbn_*`, `soil_nutcarb_init`, `pl_manure`, `pl_fert`,
+`pl_graze` or `mgt_harvresidue` code changed between `.106` and `43ce545`.
+
+**Defects confirmed by code reading at `.107`.** Items 1–4 and 6 were also checked
+independently against the source for this document.
+
+1. **`pl_partition` reads the wrong plant's parameters.** It uses `pldb(ipl)%lmf_mat` and
+   `pldb(ipl)%mat_yrs`, where `ipl` is the plant's position in the HRU's community and not its
+   `plants.plt` row (`idp`). So every plant's leaf fraction is computed from the parameters of
+   `plants.plt` rows 1 and 2.
+2. **`pl_partition`, annual leaf fraction.** `phuacc` (a fraction of maturity) is divided by
+   `phumat` (heat units), so the term is near zero. The annual leaf fraction is therefore close
+   to `lmf_mat` (0.03 by default) all season, where `.106` used 0.30. The formula also rises
+   toward 0.5, while its comment says it declines from 0.5.
+3. **`pl_partition`, perennial age term.** `curyr_mat / mat_yrs` is integer by integer, so
+   it is 0 until maturity, then 1.
+4. **`pl_partition`, seed P uses the N parameter.** The P branch sets
+   `mass_opt = pldb(idp)%cnyld · seed%m`; it should use `cpyld`.
+5. `pl_partition`'s initialization/transplant branch sets organ masses only, so organ N and P
+   start at zero.
+6. **`sd_channel_sediment3` overwrites inputs.** `sd_ch(ich)%cov = 1.0` and
+   `sd_ch(ich)%w_yr = 0.02` are assigned on every call, so the channel-cover input and the
+   `w_yr` calibration parameter (renamed from `bank_exp`) have no effect.
+   `vel_rch = 0.33 · vel_bend + 0.66 · vel` adds a dimensionless `sinu**0.38` to a velocity.
+   Suspected: `e_max` is labelled m/yr but applied per event; `/365` may have been intended
+   where the code has `/3.65`.
+7. `rsd_decomp`'s `decr_min` override (above).
+8. `pl_leaf_senes` moves 60% of the whole leaf N and P to stem on every day the block runs,
+   not just the dropped fraction. In the temperature-driven block, the dropped leaf's carbon is
+   computed from a different quantity than its mass, so residue C:mass is inconsistent. Under
+   `carbon = 2` this residue enters CENTURY's surface pools.
+9. `herb_perennial` dormancy adds above-ground mass to residue without removing it from the
+   plant (latent; no shipped deck uses the type).
+10. `plantparm_init` defaults `ero_rsdfac` twice; the second line was meant for `ero_biofac`,
+    which is never defaulted.
+11. `time_control`: the leap-year and `ndays` logic runs only after the warm-up years
+    (`if (time%yrs > pco%nyskip)`), so warm-up years keep a stale month-day table.
+12. The `ch_sedbud` header is one column short of the data (`ob_days` has no label).
+13. `irr_wallo`: when POU demand reaches the daily duty, the HRU's irrigation is not zeroed,
+    so `hru_control` can apply water that was never withdrawn.
+
+#### 4. swat-model pull requests, 2026-10-08 to 2026-11-29
+
+Thirty-six swat-model PRs besides #293 reached `dev` between the big sync and `43ce545`
+(#299 duplicates #300, and #314's commit arrived inside #320). Most are small, self-contained defect fixes by
+Vahid Rafiei, each with a precise body. Grouped by effect:
+
+**Compatibility and input-format changes**
+
+- **[#300](https://github.com/swat-model/swatplus/pull/300)** (Taci Ugraskan; twin of
+  [#299](https://github.com/swat-model/swatplus/pull/299) on `main`) — *Restore original
+  exco.exc / exco_om.exc input format.* `exco_db_read` and `exco_read_om` go back to the pre-rel-62
+  layout: `exco.exc` has a title, one header and one row per point source (no id, `constit` or
+  description columns), and `exco_om.exc` has one header line. **Rel-62-layout `exco` files from
+  `.101`–`.106` must be rewritten.** More importantly, rel 62 had commented out the loop that
+  copies each point source's hydrograph into its object (`ob(iob)%hd(1) = exco(iexco_om)`), so
+  from `.101` to `.106` **every `exco` point source silently added nothing** to the object it
+  fed. The loop is back. Example `exco.exc`/`exco_om.exc` files are added to `refdata/Ames_sub1`
+  (not referenced by its `file.cio`).
+- **[#312](https://github.com/swat-model/swatplus/pull/312)** — *Climate paths longer than 80
+  characters.* Climate-file path fields go from 80 to 256 characters and are read as whole
+  lines (quoted values keep blanks). Before, a longer path was cut silently, an empty file was
+  created at the cut path, and the run later segfaulted. **A missing climate file now stops the
+  run by name** (`status='old'`), as do a path over 256 characters and an unclosed quote.
+- **[#305](https://github.com/swat-model/swatplus/pull/305)** (Celray James Chawanda) — *gwflow
+  output follows its print.prt and codes.gw switches.* Average-annual files used to be
+  header-only unless `day_end = 0`. Monthly, yearly and average-annual observation-well output
+  was off whenever daily was off. `hydsep_day` was always written. The `gwflow_heat` and
+  `gwflow_solute` rows of `print.prt` were read and ignored. Values are unchanged. A deck that
+  sets the heat or solute rows to `n` stops getting those files.
+
+**Changes that move output**
+
+- **[#297](https://github.com/swat-model/swatplus/pull/297)** — `res_sediment`: a reservoir or
+  wetland at or below `nsed` released **no sediment** while water flowed out. This was a
+  regression from swat-model #296. Outflow sediment is now computed in both cases and capped at
+  storage (the PR's test case: 57.44 → 59.83 t). Moves output for any deck with reservoirs or
+  wetlands.
+- **[#382](https://github.com/swat-model/swatplus/pull/382)** (Taci Ugraskan) — `pl_dormant`:
+  if day-length dormancy began before the 15-day senescence finished, a `perennial` plant's
+  LAI stayed high all winter, so dormant trees kept transpiring. LAI is now capped at
+  `lai_min` when dormancy starts. In the PR's Ames_sub1 forest test, ET 927 → 871 mm and water
+  yield 21 → 53 mm. `herb_perennial` is not affected; stock Ames_sub1 (corn/soybean) is
+  identical.
+- **[#381](https://github.com/swat-model/swatplus/pull/381)** (MR-Eini) — `plant_init`: the
+  saved local `igrow` let a `perennial` with `days_mat > 0` inherit the start day of the
+  previous plant or HRU, so its `phumat` depended on HRU order (in the reporter's deck, PHU
+  fraction at harvest 0.49 in one group and 48 in another). `igrow` is reset per plant and
+  `perennial` heat units start at the 0.15 base-0 value. The body says it was tested on 62.0.0,
+  not compiled on `dev`.
+- **[#302](https://github.com/swat-model/swatplus/pull/302)** — `ch_temp` read `hin_d(0)` for a
+  channel whose first inflow is a channel. Bounds-checked builds stopped on day 1, and release
+  builds gave nondeterministic mixed temperatures (up to 18 °C run-to-run differences).
+  [#328](https://github.com/swat-model/swatplus/pull/328) fixes a second out-of-bounds read in
+  `ch_temp` (a channel with no inflows) and
+  [#363](https://github.com/swat-model/swatplus/pull/363) adds attribution comments.
+- **[#354](https://github.com/swat-model/swatplus/pull/354)** — decision-table `manure` actions
+  had no crosswalk and silently applied manure entry 0 (no nutrients). They now look up the
+  named manure and write a diagnostics line if it is missing.
+- **[#315](https://github.com/swat-model/swatplus/pull/315)** — a decision-table `tillage` action
+  (the keyword SWAT+ Editor writes) ran with a blank, zero-depth implement. The second such
+  tillage crashed (`mix_org` already allocated, fixed separately by
+  [#326](https://github.com/swat-model/swatplus/pull/326)).
+- **[#320](https://github.com/swat-model/swatplus/pull/320)**, carrying the commit of closed
+  [#314](https://github.com/swat-model/swatplus/pull/314) — `actions` read an unallocated `sdr`
+  array, so the `tile_install`, `septic_install`, `fstrip_install`, `grassww_install`/`uninstall`
+  and `user_def_bmp` decision-table actions segfaulted. Also, a tile installed by
+  `tile_install` never drained because `hru%tiledrain` was not set.
+- **[#316](https://github.com/swat-model/swatplus/pull/316)** — a tile drain at or below the
+  bottom of the soil profile left `ldrain = 0` and still removed soil water, which reached no
+  output (up to 726 mm/yr). Tile flow now requires `ldrain > 0`, and `ldrain` is reset before
+  each search (`mgt_sched`'s `dwm` case and `structure_set_parms`).
+- **[#303](https://github.com/swat-model/swatplus/pull/303)**,
+  **[#304](https://github.com/swat-model/swatplus/pull/304)**,
+  **[#306](https://github.com/swat-model/swatplus/pull/306)** (Celray James Chawanda; merged to
+  `main` and brought into `dev` by `a011e64`). gwflow `aquifer_delay` calibration applied a
+  day-valued change to the decay coefficient (0.970 became 8.61, and recharge was zero all run).
+  `stream_K`, `stream_thk` and `stream_bed` calibration rows matched no objects and were
+  skipped. The average-annual storage change counted the last day twice and was not divided by
+  years (−1012 instead of −252.9 mm). These affect gwflow decks only.
+- **[#338](https://github.com/swat-model/swatplus/pull/338)** (initial soil pathogen zeroed in
+  layer 1 instead of layer *i*), **[#330](https://github.com/swat-model/swatplus/pull/330)**
+  (`pest_hru.ini` with three or more sets silently dropped the last ones),
+  **[#351](https://github.com/swat-model/swatplus/pull/351)** (with no `om_water.ini` sets,
+  reservoirs, wetlands and channels started from out-of-bounds memory),
+  **[#295](https://github.com/swat-model/swatplus/pull/295)** (`ch_watqual4` reused a stale
+  algal growth rate `gra`) and **[#294](https://github.com/swat-model/swatplus/pull/294)**
+  (`varinit` reset a local `enratio` that shadowed the module variable). These move output only
+  for decks using those features. #294 was byte-identical on the three stock decks.
+- **[#384](https://github.com/swat-model/swatplus/pull/384)** (Taci Ugraskan) —
+  `time_control`'s day-181 block, restored by Jeff Arnold's `d40ccc4` (below), reset `irr_yr`
+  through a stale `j`: `hru(0)` in year 1, then `hru(n+1)`. Now it uses `hru(ihru)`.
+  **Southern-hemisphere HRUs get the `irr_yr` reset for the first time in this series**,
+  closing the gap §3 `.106` noted.
+- **[#269](https://github.com/swat-model/swatplus/pull/269)** (Celray James Chawanda) — the
+  monthly, yearly and average-annual rows of `ch_sedbud_*` and `chanbud_order_*` printed width,
+  depth and floodplain area as sums (average-annual width 9,885 m instead of 27.2 m). Only
+  part of this survives. Jeff Arnold's `9360565` reworked the same output: at `43ce545` the
+  morphology output prints the current `sd_ch` geometry, and the width/depth averaging lines
+  are commented out. The per-order channel count survives.
+
+**Crash and startup fixes (no output change for decks that already ran)**
+
+[#301](https://github.com/swat-model/swatplus/pull/301) (`area_calc.out` record length:
+an object with thousands of inflows stopped the run), [#321](https://github.com/swat-model/swatplus/pull/321)
+(`pest.com` recall loop), [#322](https://github.com/swat-model/swatplus/pull/322)
+(`pest_metabolite.pes` loop), [#313](https://github.com/swat-model/swatplus/pull/313) (salt
+module with or without a pesticide), [#324](https://github.com/swat-model/swatplus/pull/324)
+(pathogens and constituents without a pesticide), [#339](https://github.com/swat-model/swatplus/pull/339)
+(initial aquifer constituents read past their arrays), [#359](https://github.com/swat-model/swatplus/pull/359)
+(H06 reservoir release divided by zero on its first day; four lines dropped by the
+water-allocation rewrite restored), [#373](https://github.com/swat-model/swatplus/pull/373)
+(channel order outside 1–12 wrote out of bounds), [#361](https://github.com/swat-model/swatplus/pull/361)
+(five dangling `external` names broke the Windows ifort link).
+
+**Diagnostics only:** [#349](https://github.com/swat-model/swatplus/pull/349) and
+[#336](https://github.com/swat-model/swatplus/pull/336) write a `diagnostics.out` line for a
+fertilizer or irrigation operation that names no database entry; both previously applied
+entry 0 (nothing) in silence. #349's body reports that **every `fert` line in Ames_sub1 has
+`null` in the fertilizer-name column (`op_data1`, with the fertilizer name in `op_data2`), so
+the shipped Ames_sub1 deck applies no fertilizer**; on that deck the PR writes 1,670 warnings.
+This is unchanged at `.107`.
+
+**History only:** [#380](https://github.com/swat-model/swatplus/pull/380) (see "How the
+release was built" above). Its net change to `dev` is the two `wq_*` guards and three notebook
+metadata lines, and `.106` already had all of them, so it adds nothing at `.107`.
+
+#### 5. Moving a deck from `.106` to `.107`: checklist
+
+| Input | What to do |
+|---|---|
+| `plants.plt`, `carbon = 2` | Convert to 58 columns: add `class` after the three lignin columns, and set columns 28/50/52/53 for their new meanings (`lmf_mat`, `rt_depco`, `ero_rsdfac`, `ero_biofac`) or to 0 for the defaults. A `.106` file stops the run. |
+| `plants.plt`, `carbon = 0` | A 54-column editor file loads with defaults and a warning. A 55-column file loads **silently with the new meanings** for columns 28, 50, 52 and 53, so check those four. |
+| `exco.exc`, `exco_om.exc` | Rewrite rel-62-layout files in the original layout (#300). Point sources now deliver their loads; before, they delivered nothing. |
+| `water_allocation.wro` | Remove the POD record's `pod_num` column. |
+| `print.prt` | Turning off the gwflow heat or solute rows now suppresses those files. The multi-interval average-annual setting is ignored. |
+| Climate file paths | Paths over 80 characters now work. A missing climate file stops the run by name. |
+| `calibration.cal` | `usle_c` is now `lmf_mat`; `bank_exp` is now `w_yr`, which `sd_channel_sediment3` overwrites anyway (defect 6). |
+| Organic entries in `fertilizer.frt` | Under `carbon = 2` they no longer add carbon. Check `diagnostics.out` for the new warning and move manures to `manure_om.frt` with `manu`. |
+| `codes.bsn carbon` | Unchanged from `.106`: 2 = CENTURY. |
+
+Expect output to move for **every deck**, through the C factor, plant partitioning and
+senescence, the static-carbon residue decay override (`carbon = 0`) and canopy interception
+(curve-number decks). Calibrations made on `.106` should be redone.
+
+#### 6. Status at `.107` of defects open at `.106`
+
+| Defect (introduced) | Status at `.107` |
+|---|---|
+| `pl_manure` `meta_n` unit error; `hs`+`meta`+`str` get 1.5× organic N (`.87`) | **Fixed**, PR #167 |
+| `pl_fert` `hact%p` overwritten from `hsta%p`, `carbon = 0` (before `.60`) | **Fixed**, PR #166 |
+| `pl_fert` invented carbon (10:1 C:N) for organic fertilizer, `carbon = 2` | **Removed**, PR #166 |
+| Manure allocation: `src(0)` read, single source, January production (before `.60`) | **Fixed**, PR #167 |
+| Southern-hemisphere `irr_yr` never reset (`.100` note) | **Fixed**, `d40ccc4` + swat-model #384 |
+| Zero-depth tillage leaves `mix_org` allocated; next tillage aborts (`.106`) | **Fixed**, swat-model #326 |
+| `wq_k2m`/`wq_semianalyt` guards missing from swat-model `dev` (`.106`) | **Fixed upstream**, swat-model #380. Already present in the `.106` binaries |
+| `mgt_newtillmix_cswat1` never resets `csmix%pest`; tilled pesticide mass grows (`.106`) | Still present (file unchanged) |
+| `mgt_newtillmix_cswat0` `npmx` never set; pesticides not mixed (`.106`) | Still present |
+| `pl_manure` indexes `manure_om` by `manure_db` row for `manu`, decision-table `manure` and grazing (`.84`) | Still present. Manure allocation now uses the `iorg_min` crosswalk (PR #167) |
+| `salt_fert`/`cs_fert` commented out for `fert` operations (`.84`) | Still present |
+| Boundary-layer biomix uses the layer above's temperature (`.83`) | Still present (`mgt_biomix` unchanged) |
+| `frac_mixed` inverted in the tillage boundary layer (`.84`) | Still present (`mgt_tillfactor` unchanged) |
+| `pl_fert_wet` adds nothing to ponded water unless `carbon = 2` (`.79`) | Still present |
+| `Ames_sub1/tillage.til` has no title line; `bedderd` lost (`.74`) | Still present |
+| `nut_orgnc2` runoff/lateral C uses the vertical concentration (`.67`) | Still present |
+| `carbon = 0`: `soil1%tot` zero after initialization unless carbon output printed (`.67`) | Still present (`soil_nutcarb_init` unchanged) |
+
 ---
 
 ## 4. What moves model output — and why
@@ -4370,8 +4862,8 @@ own decks are untouched by these. §4.2.
 
 The distinction matters when a fixture comparison comes out different and you need to know
 whether the model changed or the deck did. It also matters in the other direction: a
-`refdata/` line count says nothing about whether anything in it is read. Of the 24
-releases in this range that touch `refdata/`, 14 change an input the model actually
+`refdata/` line count says nothing about whether anything in it is read. Of the 25
+releases in this range that touch `refdata/`, 15 change an input the model actually
 consumes.
 
 ### 4.1 Source changes that move output
@@ -4490,6 +4982,22 @@ consumes.
 | .106 | #161 (swat-model #267) | Calibrations of nperco_lchtile | Value now applied to nperco_lchtile instead of overwriting msk_x |
 | .106 | #161 (swat-model #251) | Perennials growing at simulation start | phuacc_p initialized; root depth no longer floored at 25.4 mm |
 | .106 | #161 (swat-model #254) | Soils with a lower layer at cbn = 0 | 0.001% carbon floor now applied to every layer, not just layer 1 |
+| .107 | swat-model dev (Arnold `def20c0`/`d40ccc4`) | All decks | New USLE C factor: exp(−2·ero_rsdfac·(residue+1)/1000)·exp(−ero_biofac·above-ground biomass/1000), per plant; usle_c removed |
+| .107 | swat-model dev (Arnold `def20c0`/`d40ccc4`) | All decks | pl_partition rewritten: leaf fraction from lmf_mat (read from the wrong plant row, pldb(ipl); annual term ≈ lmf_mat all season; perennial term integer-divided); N/P fill seed→leaf→root→stem; seed P target uses cnyld |
+| .107 | swat-model dev (Arnold `9360565`/`d40ccc4`) | All decks with perennials | Leaf senescence moves 60% of leaf N/P to stem daily; dormancy drops seed only; root depth from rt_depco; new herb_perennial type; swat-model #382 caps LAI at lai_min at dormancy (dormant ET down); #381 resets igrow per plant |
+| .107 | swat-model dev (Arnold `def20c0`) | carbon = 0 | rsd_decomp: surface residue decays at flat decr_min (0.01/day) above 0 °C — computed rate overwritten |
+| .107 | swat-model dev (Arnold `9360565`) | Curve-number decks (gampt = 0) | Canopy interception no longer simulated |
+| .107 | swat-model dev (Arnold `9360565`) | Penman-Monteith decks (pet = 1) | LAI-based ep_max no longer overrides et_pot's value |
+| .107 | swat-model dev (Arnold) | SWAT-deg channel decks | New bank-erosion model; full channel length erodes; Hill-curve overbank fraction; cov = 1.0 and w_yr = 0.02 hard-coded every call |
+| .107 | swat-model dev (Arnold `9360565`) | Decks with reservoirs | br1 = psa/pvol^0.9 (was (psa/pvol)^0.9); lnvol real |
+| .107 | swat-model #300 | Decks with exco point sources | Point sources deliver their loads again (nothing delivered .101–.106) |
+| .107 | swat-model #297 | Decks with reservoirs or wetlands | Sediment released when storage is at or below nsed |
+| .107 | swat-model #316, #320, #354, #315 | Tile drains below the profile; decision-table tile_install, manure and tillage actions | Lost tile water stops; installed tiles drain; dtbl manure applies nutrients; dtbl `tillage` mixes |
+| .107 | swat-model #302, #303, #304, #306, #330, #338, #351, #295 | Channel temperature, gwflow calibration, pesticide sets, pathogens, decks without om_water.ini sets, channel algae | Out-of-bounds reads and silently skipped inputs fixed (see §3 .107, part 4) |
+| .107 | #167 | CENTURY (carbon = 2) with manu, dtbl manure or grazing | hs+meta+str receive the applied organic N once (was 1.5× at rtof 0.5); metabolic N no longer scaled by fcbn |
+| .107 | #166 | CENTURY with organic fertilizer.frt entries | No carbon added (was 10:1 C:N into hs/meta/str/lig/nonlig); organic N/P to slow humus only |
+| .107 | #166 | carbon = 0 with organic-P fertilizer | Active humus P no longer replaced by stable humus P at each application |
+| .107 | #167 | Decks using manure allocation | Feature runs for the first time; manure applied through pl_manure |
 
 **Almost none of these effects was quantified by its PR.** Of the 85 CSU PRs, only a handful
 from `.97` onward state a measured output change; everything else above was derived from the
@@ -4501,7 +5009,7 @@ daily rate.
 
 ### 4.2 Reference-data changes
 
-Twenty-four releases touch `refdata/` (or `data/`). The column that matters is **Input?** —
+Twenty-five releases touch `refdata/` (or `data/`). The column that matters is **Input?** —
 whether the model actually reads what changed. Where it is *no*, the fixture's output is
 unaffected however large the diff.
 
@@ -4531,6 +5039,9 @@ unaffected however large the diff.
 | .101 | 17 files across all three decks | all three | **Yes — format replacement** | `carb_coefs.cbn` deleted; `carbon.bsn` and `carbon_lyr.bsn` added for `Ames_sub1` and `IA-Clayton_Test_Case`; `codes.bsn`, `file.cio`, `parameters.bsn` and `print.prt` edited. `Osu_1hru` additionally gains `om_water.ini` and `plant.ini`, with `cal_parms.cal` and `wetland.wet` edited. Every deck's carbon inputs are re-expressed |
 | .103 | `Ames_sub1/soil_test.sol` (new) | Ames_sub1 | **Yes** | The fixture now supplies measured soil test data, so the reader restored by the same PR fires and `soils_test_adjust` overwrites `bd`, `cbn` and texture over the tested depths. Quantified in §3: basin soil C +2.9%, corn yield −0.06% |
 | .106 | IA-Clayton_Test_Case/* -> Clayton/* (49, rename); Ames_sub1/codes.bsn; Clayton/codes.bsn; Osu_1hru/lum.dtl | Ames_sub1, Clayton | Yes (codes.bsn) / no (lum.dtl comment, rename) | carbon 1 -> 2 in both carbon fixtures to stay on CENTURY under the new numbering; deck directory renamed with 48 of 49 files byte-identical; Osu_1hru lum.dtl typo in a header comment (read-inert) |
+| .107 | Ames_sub1/plants.plt; Clayton/plants.plt (swat-model #293) | Ames_sub1, Clayton | Yes | 57 → 58 columns (class added); columns 28/50/52/53 reinterpreted: corn/soyb lmf_mat and rt_depco 0 (defaults 0.03, 0.2 apply), rsd_cov 0.34–0.53 → 0.75, bio_cov 0.05 → 0.1. Required: the .106 layout no longer loads |
+| .107 | Ames_sub1/exco.exc, exco_om.exc (swat-model #300) | Ames_sub1 | No | New example files, not referenced by file.cio |
+| .107 | Ames_sub1/manure_db.frt (#162) | Ames_sub1 | No (in practice) | 80 names lose a trailing underscore (np_, nw_, se_, sp_, sw_ regions); none used by the deck |
 
 No `refdata/` change at all in `.60`, `.60.1`, `.60.2`, `.62`, `.63`, `.65`–`.67`, `.69`, `.72`,
 `.73`, `.76`–`.78`, `.80`, `.83`, `.86`, `.88`, `.94`, `.95`, `.99`, `.100`, `.102`, `.104` or
@@ -4575,7 +5086,7 @@ CSU-OWSI or swat-model — or listed as a direct commit. `.61` is counted agains
 .62     2/2     .71    1/1     .79   49/49     .87    3/3      .96    1/1     .104   3/3
 .63     1/1     .72    1/1     .80    3/3      .88    1/1      .97    9/9     .105   2/2
 .64     7/7     .73    5/5     .81    7/7      .89    8/8      .98   11/11    .106  52/52
-.65    10/10    .74   17/17    .82    1/1      .90    4/4      .99    8/8
+.65    10/10    .74   17/17    .82    1/1      .90    4/4      .99    8/8      .107  68/68
 .66     1/1                                    .91    4/4
 ```
 
@@ -4583,6 +5094,12 @@ The six unattributed commits are direct pushes to `main` with no PR: in `.61`, `
 (CMake static-link revert) and `059bc50` (`launch.json` data path); in `.84`, four CI commits to
 `.github/workflows/build.yml`, the last of which (`4352ad4`) is the `.84` tag commit. None
 touches `src/` or `refdata/`.
+
+`.107` is counted differently, because `.106` is not its ancestor (§3 `.107`, part 1). The
+range is `23861d3..61.0.2.107-odav` without the 157 commits swat-model PR #380 re-introduced
+(`^8b09913^2`), whose content was already released in `.60`–`.106`. Its 68 non-merge commits are
+8 in CSU PRs #162–#171, 4 direct swat-model `dev` commits by Jeff Arnold (`def20c0`, `9360565`,
+`e8cbd13`, `d40ccc4`) and 56 in swat-model PRs.
 
 **File-set reconciliation.** For each release, the union of per-PR `src/` + `refdata/` file sets
 (counted per commit, because swat-model merge parents differ from the CSU tags) was compared with
@@ -4594,6 +5111,9 @@ explained by rename accounting:
                              their data/ and refdata/ paths
 .106  net=178  prunion=180   393a3e3 changed wq_k2m.f90 and wq_semianalyt.f90; PR #161 restored them,
                              so the two files are in both PR sets but not in the net diff
+.107  net=102  match         .106 -> 43ce545 (swat-model dev): 90 src + 4 refdata, every file attributed to a
+                             swat-model PR or Jeff Arnold commit; 43ce545 -> .107: 7 src + 1 refdata, exactly
+                             the CSU PRs
 ```
 
 **Direct merges and back-merges.** These are on the first-parent chain but are not CSU PRs:
@@ -4605,6 +5125,9 @@ explained by rename accounting:
 - swat-model PRs whose source is `odav/main` (#130, #141, #146, #147, #150, #158, #169, #202)
   carry CSU's own earlier commits upstream. Where they appear in a release they add no new
   content, and they are not listed as that release's changes.
+- `.107`: the tag sits on swat-model `dev` (`43ce545`) plus the CSU PR merges. Its history reaches
+  `.106`'s content only through swat-model PR #380 (`8b09913`), a true merge of the rewritten fork
+  history. #380 adds nothing at `.107` (its two `wq_*` guards were already in `.106`).
 - PR #208 (`37458be`, 2026-05-20) and PR #209 (`5ccf6f0`, 2026-05-22), both back-merges from
   `odav/main` into the contributing fork, appear on the first-parent chain between `.90` and
   `.91` but introduce no new commits. Their diffs against their first parents show 14 and 4
@@ -4623,7 +5146,7 @@ explained by rename accounting:
 .65    0ada08b6  PR #98       .79   38ceda00  PR #120      .92   4e3b1b63  PR #138      .104  7a904876  PR #158
 .66    81118a1f  PR #99       .80   75c900bf  PR #121      .93   a989a209  PR #144      .105  743f1225  PR #159
 .67    1006b3d3  PR #102      .81   d95c78e1  PR #122      .94   ee917117  PR #145      .106  dae283fc  PR #161
-.68    d2dc2086  PR #103      .82   5e6aa058  PR #123      .95   a4466e89  PR #147
+.68    d2dc2086  PR #103      .82   5e6aa058  PR #123      .95   a4466e89  PR #147      .107  2031db86  PR #171
 .69    d8f83eb4  PR #104      .83   4e40ddaa  PR #124      .96   918eb3b7  PR #148
 .70    77142b9b  PR #106      .84   4352ad41  CI commit
 .71    0a0fc387  PR #107
@@ -4631,12 +5154,16 @@ explained by rename accounting:
 
 `.63`'s tag commit merges swat-model PR #151, which carries the same single commit as CSU PR #92.
 `.84`'s tag commit is a CI commit, so its executables are linked from PR #128. `.62` has no
-executables attached. The windows/ifx build is published through `.83` and dropped from `.84` on.
+executables attached, and neither has `.107` (its release build failed on an unacquired macOS
+runner; §3). The windows/ifx build is published through `.83` and dropped from `.84` on.
 
-**Sources.** Git history of `github.com/CSU-OWSI/swatplus` at `61.0.2.106-odav` (`dae283f`).
+**Sources.** Git history of `github.com/CSU-OWSI/swatplus` at `61.0.2.106-odav` (`dae283f`) and
+`61.0.2.107-odav` (`2031db8`), and of `github.com/swat-model/swatplus` `dev` at `43ce545`.
 PR titles and bodies come from the GitHub REST API (`/repos/CSU-OWSI/swatplus/pulls` and
 `/repos/swat-model/swatplus/pulls`), and release assets from `/repos/CSU-OWSI/swatplus/releases`.
 Release bodies on GitHub still link `github.com/odav/swatplus`; the links here are rewritten to
 CSU-OWSI. Descriptions of PRs with empty or one-line bodies were derived from the commit
 messages and diffs. Output effects are from code reading unless a section says otherwise; the
-model was run only where §3 says so.
+model was run only where §3 says so. For `.107`, figures quoted from swat-model PR bodies (test
+cases, before/after values) are the PR authors' measurements; nothing was built or run for this
+edition.
