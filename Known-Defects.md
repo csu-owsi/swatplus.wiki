@@ -1,0 +1,166 @@
+# Known defects — CSU-OWSI/swatplus
+
+Ledger of defects found in the model source and reference data, one row per defect, kept in
+step with the release documents. **As of `61.0.2.107-odav` (`2031db8`, 2026-12-04).**
+
+Seeded from *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04). The status of
+every **Open** row was checked against the `.107` source for that document. **Unverified**
+rows were recorded when introduced, but no later release document states whether they were
+fixed; check them at the next release. **Fixed** rows record when the defect entered and left.
+
+## How the defects were found
+
+The defects were found by **reading the source changes release by release**. Running the
+model was not part of finding them, and the code base was not audited as a whole.
+
+- **`.60`–`.106`:** while each release's section of the release document was written, the
+  diff from the previous tag was read and errors in the changed code were noted. Some were
+  confirmed by the PR description, by a later fix PR, or by a swat-model issue (for example
+  KD-074, reported in swat-model #349).
+- **`.107`:** found while writing the `.107` section, by reading the `.106`→`.107` diff. Most
+  of the diff is swat-model `dev` work brought in when `main` was rebuilt on `dev`; the rest is
+  the CSU PRs. Examples: the wrong `plants.plt` row (KD-061), integer division (KD-063),
+  `cnyld` in place of `cpyld` (KD-064), and a computed decay rate overwritten by a leftover
+  line (KD-067).
+- **Status:** before this file was built, every Open row was checked against the `.107`
+  source ("Checked at `.107`" or "Checked in code" in Notes). A row is **Fixed** when a later
+  release's diff or PR removed the defect; the fixing release and PR are recorded.
+  **Unverified** rows have no later record either way.
+
+**Limits:**
+
+- **Most defects are found by reading code, not by running it.** A defect is listed because
+  the code visibly does the wrong thing. Effects marked "(suspected)" are not confirmed. Few
+  effects on output were measured; the Measured column in `output_changes.md` says which.
+- **The list is not complete.** Only code that changed in a CSU release was reviewed. Defects
+  in code untouched between `.60` and `.107` will not appear, and parts of the large `.107`
+  diff were only skimmed.
+- **Some entries are judgment calls.** A defect read from code may be intended behavior (for
+  example, in KD-062 the formula may be intended and only its comment wrong). The model
+  authors should confirm those.
+
+**Strengthening the list:** run the shipped decks before and after a fix to confirm a defect
+and measure its effect; ask the model authors about borderline entries, and open swat-model
+issues for defects in their code; check the Unverified rows; and give each new release's diff
+the same review.
+
+## How to maintain this file
+
+- **IDs are permanent.** Never renumber or reuse an ID. New defects get the next free ID.
+- **Each release document updates this file in the same change.** For every Open and
+  Unverified row, check the new tag's source and set the status; record the fixing release and
+  PR or commit. Add new defects found in the release.
+- **Release** is the first CSU release containing the defect, and **Source** is the PR or
+  commit that brought it (the same two columns as in `output_changes.md`). "not traced" means
+  the origin was not looked up; "never released" means the defect was fixed before any CSU
+  release shipped it.
+- **Effect** is one of: output (results change), crash, input (file read wrong or ignored),
+  output file format, or latent (no shipped deck reaches it). "(suspected)" means found by
+  reading code, not confirmed.
+- **Fixed in** is the first release without the defect.
+- Output changes that are not defects (new methods, deliberate retunes) go in
+  [`output_changes.md`](Output-Changes), which links back here by ID.
+
+## Open (25)
+
+| ID | Release | Source | Defect | Where | Affects | Effect | Notes |
+|---|---|---|---|---|---|---|---|
+| KD-016 | .67 | swat-model #161 | Runoff and lateral C use `vert_conc` instead of the horizontal concentration (overstated by 1/`prmt_44`) | `nut_orgnc2` | All CENTURY | output | Checked at `.107` |
+| KD-018 | .67 | swat-model #161 | `soil1%tot` zero after initialization unless carbon output is printed | `soil_nutcarb_init` | `carbon = 0` with pesticides or DRAINMOD depressional storage | output | Checked at `.107` (file unchanged) |
+| KD-024 | .74 | #111 | `Ames_sub1/tillage.til` has no title line, so `bedderd` is read as the header and lost | `refdata/Ames_sub1/tillage.til` | Any deck built from this file; inert for Ames_sub1 | input (latent) | Checked at `.107` |
+| KD-033 | .79 | #120; again `.106` | `codes.bsn carbon` value not validated: a value from an older numbering runs to completion with no carbon model | `carbon_bsn_read` (returns unless `cswat = 2`) | Decks not updated for the renumbering | output (silent) | Checked at `.107`: no validation |
+| KD-035 | .79 | #120 | `pl_fert_wet` gate: fertilizer never enters ponded water unless `carbon = 2` | `pl_fert_wet` | `carbon ≠ 2` decks fertilizing ponded HRUs/paddies | output | Checked at `.107` |
+| KD-037 | .83 | #124 | Boundary-layer biomix efficiency uses the temperature of the layer above (stale `stemp`) | `mgt_biomix` | CENTURY with `bmix_eff > 0` | output | Checked at `.107` (file unchanged) |
+| KD-039 | .84 | swat-model #190 | `manure_om` indexed by `manure_db` row number; `iorg_min` crosswalk computed but unused | `pl_manure` | `manu`, decision-table `manure`, grazing; files must be row-aligned | output | Manure allocation uses `iorg_min` from `.107` (#167) |
+| KD-040 | .84 | swat-model #190 | `salt_fert`/`cs_fert` commented out for `fert` operations | `mgt_sched` | Salt and constituent runs with `fert` | output | Checked at `.107` |
+| KD-041 | .84 | #127 | `frac_mixed` inverted in the tillage boundary layer (scaled by the untilled share) | `mgt_tillfactor` | CENTURY with tillage | output | Checked at `.107` (file unchanged) |
+| KD-058 | .106 | swat-model #252 | `csmix%pest` never reset; tilled pesticide mass grows | `mgt_newtillmix_cswat1` | CENTURY with pesticides and tillage | output | Checked at `.107` (file unchanged) |
+| KD-059 | .106 | swat-model #252 | `npmx` never set; pesticides not mixed by tillage | `mgt_newtillmix_cswat0` | `carbon = 0` with pesticides and tillage | output | Checked at `.107` |
+| KD-061 | .107 | Arnold `d40ccc4` | Leaf parameters read from the wrong `plants.plt` row: `pldb(ipl)` (community position) instead of `pldb(idp)` | `pl_partition` | All decks | output | Checked in code |
+| KD-062 | .107 | Arnold | Annual leaf fraction divides `phuacc` (a fraction) by `phumat` (heat units): stays near `lmf_mat` all season; formula rises toward 0.5 where the comment says it declines | `pl_partition` | All annual crops | output | Checked in code |
+| KD-063 | .107 | Arnold | Perennial age term `curyr_mat / mat_yrs` is integer division (0 until maturity, then 1) | `pl_partition` | All perennials | output | Checked in code |
+| KD-064 | .107 | Arnold | Seed P target uses `cnyld` instead of `cpyld` | `pl_partition` | All decks | output | Checked in code |
+| KD-065 | .107 | Arnold | Initialization/transplant branch sets organ masses only; organ N and P start at zero | `pl_partition` | All decks | output |  |
+| KD-066 | .107 | Arnold | `sd_ch%cov = 1.0` and `sd_ch%w_yr = 0.02` assigned every call (inputs and calibration ignored); `vel_rch` adds a dimensionless term to a velocity; suspected `/3.65` for `/365` in `e_max` | `sd_channel_sediment3` | SWAT-deg channel decks | output | Overwrites checked in code; `e_max` suspected |
+| KD-067 | .107 | Arnold `def20c0` | Surface residue decay forced to `decr_min` (leftover line overwrites the computed rate) | `rsd_decomp` | All `carbon = 0` | output | Checked in code |
+| KD-068 | .107 | Arnold | Perennial leaf senescence moves 60 % of whole-leaf N/P to stem every day; residue C:mass inconsistent in the temperature block | `pl_leaf_senes` | All perennials; residue into CENTURY | output |  |
+| KD-069 | .107 | Arnold | `herb_perennial` dormancy adds above-ground mass to residue without removing it from the plant | `pl_dormant` | Decks using `herb_perennial` (none shipped) | output (latent) |  |
+| KD-070 | .107 | Arnold | `ero_rsdfac` defaulted twice; `ero_biofac` never defaulted | `plantparm_init` | `plants.plt` with `ero_biofac = 0` | output | Checked in code |
+| KD-071 | .107 | Arnold | Leap-year and `ndays` logic runs only after warm-up years (stale month-day table during warm-up) | `time_control` | Runs with `nyskip > 0` | output (suspected) | Effect not confirmed |
+| KD-072 | .107 | Arnold `9360565` | `ch_sedbud` header one column short of the data (`ob_days` unlabelled) | channel sediment-budget output | Decks printing `ch_sedbud` | output file format |  |
+| KD-073 | .107 | swat-model #293 | POU demand reaching the daily duty does not zero the HRU's irrigation: water applied that was never withdrawn | `irr_wallo` action | Water-allocation decks using `irr_wallo` | output (water created) |  |
+| KD-074 | not traced | — | Every `fert` line in Ames_sub1 has `null` in the fertilizer-name column, so the deck applies no fertilizer | `refdata/Ames_sub1/management.sch` | Ames_sub1 and baselines built from it | input | Reported in swat-model #349 |
+
+## Unverified (6)
+
+| ID | Release | Source | Defect | Where | Affects | Effect | Notes |
+|---|---|---|---|---|---|---|---|
+| KD-009 | .63 | #92 | Kill and tuber harvest act on the first growing plant, not the scheduled one; `ipl = 0` if nothing grows | `pl_rootfr`, `mgt_killop`, `mgt_harvtuber` | Multi-plant communities with kill or tuber harvest | output / crash | No later status recorded |
+| KD-012 | .65 | #97, swat-model #156 | Sub-daily flow conversions in `hru_hyds` and `ru_control` disagree by 3600× (m³/h vs m³/s) | `hru_hyds`, `ru_control` | Sub-daily Green-Ampt runs | output | No later status recorded |
+| KD-025 | .74 | #111 | Photodegradation removes 1 %/day of surface residue; C, N, P not routed anywhere | `cbn_surfrsd_decomp_3` | `cswat = 3` (CSU CENTURY, renumbered 1 at `.79`) | output (mass lost) | No later status recorded |
+| KD-036 | .81 | #122 | Probable: daily biomix zeroes combined `tillagef` below the biomix depth, so deep-tillage stimulation lasts one day | `mgt_tillfactor` | CENTURY, tillage deeper than `bmix_depth` | output | Found by reading code, not run; tillage reworked again at `.82`/`.84` |
+| KD-042 | .84 | #127 | A shallow tillage zeroes the residual tillage factor of deeper layers | `mgt_tillfactor` | CENTURY with tillage | output | No later status recorded; file unchanged `.106`→`.107` |
+| KD-044 | .84 | — | Ames_sub1 harvest ops reference `residue`, absent from `harv.ops`, so they do nothing | `refdata/Ames_sub1` | Ames_sub1 | input | No later status recorded |
+
+## Fixed (58)
+
+| ID | Release | Source | Defect | Where | Affects | Effect | Fixed in | Notes |
+|---|---|---|---|---|---|---|---|---|
+| KD-001 | before .60 | — | Soil-test carbon scaled against weighted sand instead of weighted carbon | soil-test adjustment (`soils_test_adjust`) | Decks with soil-test rows, any carbon mode | output | `.64` on `main` (#94); `.60.2` hotfix (#113) |  |
+| KD-002 | before .60 | `191fbcb` (2024-12-09) | Active humus P of layers 1–2 replaced by stable humus P plus new organic P at each organic-P fertilizer application | `pl_fert` | `carbon = 0` with `forgp > 0` fertilizer | output | `.107` (#166) |  |
+| KD-003 | before .60 | — | Manure allocation reads `src(0)`, credits one source, adds January production every month | `mallo_control` | Decks with `manure_allo.mnu` | crash / output | `.107` (#167) | Feature could not run before `.107` |
+| KD-004 | .61 | swat-model #145 | `nut_nminrl` uses a stale module-level `decomp`: surface-residue N/P credited to every unfrozen layer daily | `nut_nminrl` | All `carbon = 0` | output | `.65` (#96, swat-model #155) |  |
+| KD-005 | .61 | swat-model #145 | Tillage/biomix copy surface residue into soil without debiting the surface pool | tillage and biomix paths | All tillage; CENTURY biomix | output (mass created) | after `.95` (last present `.95`, `carbon = 0` tillage path) |  |
+| KD-006 | .61 | swat-model #145 | CENTURY surface residue decomposed EPIC-style; its C never enters `meta`/`str`/`lig` | `rsd_decomp` | All CENTURY | output | `.67` (swat-model #161) |  |
+| KD-007 | .61 | swat-model #145 | `cbn_rsd_decomp` N/P split dimensionally wrong | `cbn_rsd_decomp` | All CENTURY | output | `.80` (#121) | Live to `.79` |
+| KD-008 | .61 | swat-model #145 | Residue-N erosion mis-indexed; layer-1 litter C no longer eroded | `nut_orgnc2` | All CENTURY | output | by `.97` | Release document says "to `.97`" |
+| KD-010 | .63 | #92 | `hru_rsdc_stat.txt` write aborts (format has 8 F for 10 reals) | `hru_rsdc_stat` output | CENTURY decks printing `hru_rsdc_stat` | crash | `.65` |  |
+| KD-011 | .64 | #94 | CENTURY surface residue never decomposes (`rsd_decomp` skipped, no replacement) | `rsd_decomp` call | All CENTURY | output | `.67` (swat-model #161) |  |
+| KD-013 | .67 | swat-model #161 | `cbn` applied twice: initial organic C/N/P × cbn/58 | `soil_nutcarb_init` | All carbon modes | output (initial pools) | `.69` (#104) |  |
+| KD-014 | .67 | swat-model #161 | Net-mineralization excess moved from nitrate to ammonium every day | `cbn_zhang2` | All CENTURY | output (N created) | `.99` (#153) |  |
+| KD-015 | .67 | swat-model #161 | Layer-1 leached microbial C removed and never added to layer 2 | `nut_orgnc2` | All CENTURY | output (C lost) | `.106` (swat-model #254) |  |
+| KD-017 | .67 | swat-model #161 | Stale `c_microb_sed` drains microbial C | `nut_orgnc2` | All CENTURY | output | `.97` (#149) |  |
+| KD-019 | .67 | swat-model #161 | Perennials planted mid-run lose dead roots; tuber dead roots go to soil layers instead of surface | `pl_rootfr`, root fractions | Perennials with die-off; tuber harvest; kills | output (mass leak) | `.79` / `.89` (swat-model #186, #134) |  |
+| KD-020 | .67 | swat-model #161 | `wallo_control` never called for objects with `cha_ob = 'n'` | `wallo_control` call | Water-allocation decks | output | `.74` |  |
+| KD-021 | .67 | swat-model #161 | `rsd_tot` not updated by CENTURY surface decomposition and tillage transfer | `cbn_surfrsd_decomp` | All CENTURY | output (cover, C factor) | `.68` (#103) |  |
+| KD-022 | .74 | #111, swat-model #178 | Day-1 segfault: unallocated `wtp_om_out`/`wuse_om_out`/`res_ob` reset daily | water-allocation arrays | Every deck without water-allocation inputs (gfortran) | crash | `.84` (`d7ecb7a`) | Confirmed by a run |
+| KD-023 | .74 | #111, swat-model #178 | Day-1 crash: `recall_read` self-comparison reads only the first recall object | `recall_read` | Decks with ≥ 2 recall objects | crash | `.99` (#152) | Reader later restructured (moot at `.106`) |
+| KD-026 | .75 | #114 | `rsd_tot` inflated at each kill | kill path | All runs with kill operations | output | `.76` (#116) |  |
+| KD-027 | .75 | #114 | Tillage factor `tf` never assigned; `till_eff` stuck at 1 | tillage path | CENTURY with `idc_till = 3` | output | `.76` (#116) |  |
+| KD-028 | .75 | #114 | Stale `zz` used to invert `tillagef` (0/0 on first call) | tillage path | CENTURY | output | `.77` (#117) |  |
+| KD-029 | .76 | #116 | Initial litter pools set to 100 % of layer C on top of humus (initial SOC ×2) | `soil_nutcarb_init` | CENTURY | output (initial pools) | `.77` (#117) |  |
+| KD-030 | .76 | #116 | `org_con` reset to defaults each layer: `tn`/`top`/`tx` inputs ignored, `top` forced to 30 °C | `cbn_zhang2` | CENTURY | output | `.81` (#122) |  |
+| KD-031 | .77 | #117 | Day-1 abort: `cbn_rsd_decomp` indexes `cswat_3_part_fracs`, allocated only for `cswat = 3` | `cbn_rsd_decomp` | `cswat = 2` (incl. Ames_sub1) | crash | `.79` | Confirmed by a run |
+| KD-032 | .77 | #117 | Debug line forces layer-3 soil temperature to −1 °C on biomix days | `mgt_biomix` | `cswat = 3` | output | `.78` (#118) |  |
+| KD-034 | .79 | #120 | Leftover C-FARM blocks fire under CENTURY: manure duplicated into `soil1%man`; grazing mineral N and labile P doubled | `pl_manure`, `pl_graze` | CENTURY with manure or grazing | output | `pl_graze` `.84` (swat-model #191); `pl_manure` `.106` |  |
+| KD-038 | .84 | #125 | Structural C quadratic in application rate; `meta_fr` pinned at 0.01 | `pl_manure` | CENTURY with `manu` | output (C created) | `.87` (#132) |  |
+| KD-043 | .84 | #128 | Residue harvest: divide-by-zero, negative removal creating residue, wrong-plant stover C | `mgt_harvresidue` | Decks with residue harvest | output / crash | `.105` (#159) |  |
+| KD-045 | .84 | #125 | Organic fertilizer given carbon at an assumed 10:1 C:N with no input source | `pl_fert` | CENTURY with organic `fertilizer.frt` entries | output (C created) | `.107` (#166) |  |
+| KD-046 | .86 | #131 | Structural C rebuilt from lignin every day: C created/destroyed without CO₂ | `cbn_zhang2` | All CENTURY | output | `.93` |  |
+| KD-047 | .86 | #131 | `co2fstr` (lignin + non-lignin) passed to both structural flows | `cbn_zhang2` | All CENTURY | output (N created) | `.102` (#156) |  |
+| KD-048 | .87 | #132 | `meta_n` unit error: `hs` + `meta` + `str` receive 1.5× applied organic N at `rtof = 0.5` | `pl_manure` | CENTURY with `manu`, decision-table `manure`, grazing | output (N created) | `.107` (#167) |  |
+| KD-049 | .90–.92 | #135, #137 | Mathers initialization: two unit errors, stale `hs%c` read, pool fractions not summing to 1 | `soil_nutcarb_init` | CENTURY with `mathers_method` on | output (initial pools) | `.93`–`.94` (#144, #145) |  |
+| KD-050 | before .95 | — | Non-lignin structural C added to a nitrogen field (~82.5 % lost) | `pl_graze`, `pl_manure`, `pl_fert` | CENTURY with manure, fertilizer or grazing | output (C lost) | `.95` (#146, #147) |  |
+| KD-051 | before .99 | — | Multi-day grazing reads the most recently written grazing operation (module-level scalar) | `hru_control`, `mgt_sched` | Runs with > 1 grazing operation and multi-day grazing | output | `.99` (#151) |  |
+| KD-052 | before .100 | — | Decision-table irrigation condition latches off permanently | decision-table irrigation | `lum.dtl` with `irr_year` | output | `.100` (#154) |  |
+| KD-053 | .100 | #154 | Southern-hemisphere `irr_yr` never reset at year end | `time_control` | Southern-hemisphere HRUs with decision-table irrigation | output | `.107` (`d40ccc4`, swat-model #384) |  |
+| KD-054 | .101 | #155 | Soil-test reader lost in the rel-62 merge | soil-test input | Decks with soil-test data | input | `.103` (#157) |  |
+| KD-055 | .101 | #155, rel-62 merge | `exco` point-source hydrograph never copied to its object: point sources add nothing | `exco` loop | Decks with `exco` point sources | output | `.107` (swat-model #300) |  |
+| KD-056 | before .104 | — | `soil%zmx` rooting-depth ratchet | `mgt_plantop` | Multi-crop rotations | output | `.104` (#158) |  |
+| KD-057 | never released | `393a3e3` (swat-model `dev`) | `wq_k2m`/`wq_semianalyt` zero-residence guards dropped by the merge | `wq_k2m`, `wq_semianalyt` | All channels | crash | `.106` itself (#161); swat-model #380 | Never in a CSU release |
+| KD-060 | .106 | — | Zero-depth tillage leaves `mix_org` allocated; the next tillage aborts | tillage | Decks with zero-depth tillage | crash | `.107` (swat-model #326) |  |
+| KD-075 | not traced | swat-model #296 | Reservoir/wetland at or below `nsed` released no sediment while water flowed out | `res_sediment` | Reservoirs and wetlands | output | `.107` (swat-model #297) |  |
+| KD-076 | not traced | — | Perennial LAI stays high all winter when day-length dormancy begins before senescence ends | `pl_dormant` | `perennial` plants | output | `.107` (swat-model #382) |  |
+| KD-077 | not traced | — | Saved local `igrow` lets a perennial inherit the previous plant's start day; `phumat` depends on HRU order | `plant_init` | Perennials with `days_mat > 0` | output | `.107` (swat-model #381) |  |
+| KD-078 | not traced | — (`ch_temp` arrived `.84`) | `ch_temp` reads `hin_d(0)` / out of bounds for channels whose first inflow is a channel or that have no inflows | `ch_temp` | All channel decks | output (nondeterministic) / crash | `.107` (swat-model #302, #328) |  |
+| KD-079 | not traced | — | Decision-table `manure` action applied manure entry 0 (no nutrients) | `actions` | Decision tables with `manure` | output | `.107` (swat-model #354) |  |
+| KD-080 | not traced | — | Decision-table `tillage` action ran with a blank zero-depth implement | `actions` | Decision tables with `tillage` | output / crash | `.107` (swat-model #315) |  |
+| KD-081 | not traced | — | `actions` read an unallocated `sdr`; installed tiles never drained | `actions` | Decision tables with install actions | crash / output | `.107` (swat-model #320) |  |
+| KD-082 | not traced | — | Tile at or below the profile bottom left `ldrain = 0` and still removed water (up to 726 mm/yr lost) | tile drainage | Tile-drained HRUs | output (water lost) | `.107` (swat-model #316) |  |
+| KD-083 | not traced | — | gwflow calibration: `aquifer_delay` misapplied, `stream_*` rows skipped, storage change double-counted | gwflow calibration and output | gwflow decks | output | `.107` (swat-model #303, #304, #306) |  |
+| KD-084 | not traced | — | Initial soil pathogen zeroed in layer 1 instead of layer *i* | pathogen initialization | Pathogen decks | output | `.107` (swat-model #338) |  |
+| KD-085 | not traced | — | `pest_hru.ini` with three or more sets silently dropped the last ones | `pest_hru.ini` reader | Pesticide decks | input | `.107` (swat-model #330) |  |
+| KD-086 | not traced | — | Without `om_water.ini` sets, reservoirs, wetlands and channels started from out-of-bounds memory | water-body initialization | Decks without `om_water.ini` sets | output | `.107` (swat-model #351) |  |
+| KD-087 | not traced | — | `ch_watqual4` reused a stale algal growth rate | `ch_watqual4` | Channel water-quality decks | output | `.107` (swat-model #295) |  |
+| KD-088 | not traced | — | Climate path over 80 characters cut silently; empty file created; later segfault | climate readers | Long climate paths | crash | `.107` (swat-model #312) |  |
+| KD-089 | not traced | — | Assorted startup and loop crashes | `area_calc.out`, `pest.com`, `pest_metabolite.pes`, salt, constituents, aquifer init, H06 release, channel order, Windows link | Feature-specific | crash | `.107` (swat-model #301, #321, #322, #313, #324, #339, #359, #373, #361) |  |
