@@ -3,7 +3,7 @@
 Ledger of every change, by release, that moves model output: from source code (part A) or
 from the shipped reference decks (part B). **As of `61.0.2.107-odav` (`2031db8`, 2026-12-04).**
 
-Seeded from §4 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04). The text of
+Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04). The text of
 each row is that document's; this file adds IDs, a kind, links to
 [`known_defects.md`](Known-Defects) and a measurement column.
 
@@ -145,7 +145,7 @@ each row is that document's; this file adds IDs, a kind, links to
 | OC-118 | .107 | swat-model #300 | fix | Decks with exco point sources | Point sources deliver their loads again (nothing delivered .101–.106) | KD-055 | — |
 | OC-119 | .107 | swat-model #297 | fix | Decks with reservoirs or wetlands | Sediment released when storage is at or below nsed | KD-075 | — |
 | OC-120 | .107 | swat-model #316, #320, #354, #315 | fix | Tile drains below the profile; decision-table tile_install, manure and tillage actions | Lost tile water stops; installed tiles drain; dtbl manure applies nutrients; dtbl `tillage` mixes | KD-082, KD-081, KD-079, KD-080 | — |
-| OC-121 | .107 | swat-model #302, #303, #304, #306, #330, #338, #351, #295 | fix | Channel temperature, gwflow calibration, pesticide sets, pathogens, decks without om_water.ini sets, channel algae | Out-of-bounds reads and silently skipped inputs fixed (see §3 .107, part 4) | KD-078, KD-083, KD-085, KD-084, KD-086, KD-087 | — |
+| OC-121 | .107 | swat-model #302, #303, #304, #306, #330, #338, #351, #295 | fix | Channel temperature, gwflow calibration, pesticide sets, pathogens, decks without om_water.ini sets, channel algae | Out-of-bounds reads and silently skipped inputs fixed (see §4 .107, part 4) | KD-078, KD-083, KD-085, KD-084, KD-086, KD-087 | — |
 | OC-122 | .107 | #167 | fix | CENTURY (carbon = 2) with manu, dtbl manure or grazing | hs+meta+str receive the applied organic N once (was 1.5× at rtof 0.5); metabolic N no longer scaled by fcbn | KD-048 | — |
 | OC-123 | .107 | #166 | fix | CENTURY with organic fertilizer.frt entries | No carbon added (was 10:1 C:N into hs/meta/str/lig/nonlig); organic N/P to slow humus only | KD-045 | — |
 | OC-124 | .107 | #166 | fix | carbon = 0 with organic-P fertilizer | Active humus P no longer replaced by stable humus P at each application | KD-002 | — |
@@ -180,7 +180,7 @@ not move, however large the diff.
 | RD-020 | .97 | 58 deletions | — | No | 55 checked-in *model output* files under `Ames_sub1` (`basin_*.txt`, `hru_*.txt`, `*.out`), 2 under `Osu_1hru`, plus `IA-Clayton_Test_Case/READ.me.txt`. This is where the −59,923 lines come from. No input file is touched |
 | RD-021 | .98 | `Ames_sub1/.testfiles.tst` (new), `Ames_sub1/manure_om.frt`, `IA-Clayton_Test_Case/fertilizer.frt`, `IA-Clayton_Test_Case/manure_om.frt` | — | No | `Northern Plains_…` → `Northern_Plains_…` and similar, in the **trailing description column only**. Read-inert both ways: `fert_parm_read` does `read (107,*) fertdb(it)` into a six-field type and discards the rest of each record, so the description is never parsed at all; `manure_orgmin_read` does read it, but `manure_om%description` is assigned at `manure_orgmin_read.f90:50` and referenced nowhere else in `src/`. `.testfiles.tst` is the test-harness manifest, replacing the `.testfiles.txt` deleted in `.97` |
 | RD-022 | .101 | 17 files across all three decks | all three | **Yes — format replacement** | `carb_coefs.cbn` deleted; `carbon.bsn` and `carbon_lyr.bsn` added for `Ames_sub1` and `IA-Clayton_Test_Case`; `codes.bsn`, `file.cio`, `parameters.bsn` and `print.prt` edited. `Osu_1hru` additionally gains `om_water.ini` and `plant.ini`, with `cal_parms.cal` and `wetland.wet` edited. Every deck's carbon inputs are re-expressed |
-| RD-023 | .103 | `Ames_sub1/soil_test.sol` (new) | Ames_sub1 | **Yes** | The fixture now supplies measured soil test data, so the reader restored by the same PR fires and `soils_test_adjust` overwrites `bd`, `cbn` and texture over the tested depths. Quantified in §3: basin soil C +2.9%, corn yield −0.06% |
+| RD-023 | .103 | `Ames_sub1/soil_test.sol` (new) | Ames_sub1 | **Yes** | The fixture now supplies measured soil test data, so the reader restored by the same PR fires and `soils_test_adjust` overwrites `bd`, `cbn` and texture over the tested depths. Quantified in §4: basin soil C +2.9%, corn yield −0.06% |
 | RD-024 | .106 | IA-Clayton_Test_Case/* -> Clayton/* (49, rename); Ames_sub1/codes.bsn; Clayton/codes.bsn; Osu_1hru/lum.dtl | Ames_sub1, Clayton | Yes (codes.bsn) / no (lum.dtl comment, rename) | carbon 1 -> 2 in both carbon fixtures to stay on CENTURY under the new numbering; deck directory renamed with 48 of 49 files byte-identical; Osu_1hru lum.dtl typo in a header comment (read-inert) |
 | RD-025 | .107 | Ames_sub1/plants.plt; Clayton/plants.plt (swat-model #293) | Ames_sub1, Clayton | Yes | 57 → 58 columns (class added); columns 28/50/52/53 reinterpreted: corn/soyb lmf_mat and rt_depco 0 (defaults 0.03, 0.2 apply), rsd_cov 0.34–0.53 → 0.75, bio_cov 0.05 → 0.1. Required: the .106 layout no longer loads |
 | RD-026 | .107 | Ames_sub1/exco.exc, exco_om.exc (swat-model #300) | Ames_sub1 | No | New example files, not referenced by file.cio |
