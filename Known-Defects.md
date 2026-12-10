@@ -1,9 +1,9 @@
 # Known defects — CSU-OWSI/swatplus
 
 Ledger of defects found in the model source and reference data, one row per defect, kept in
-step with the release documents. **As of `61.0.2.107-odav` (`2031db8`, 2026-12-04).**
+step with the release documents. **As of `61.0.2.108-odav` (`54d790d`, 2026-12-09).**
 
-Seeded from *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04). The status of
+Seeded from *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04); `.108` rows added 2026-12-10. The status of
 every **Open** row was checked against the `.107` source for that document. **Unverified**
 rows were recorded when introduced, but no later release document states whether they were
 fixed; check them at the next release. **Fixed** rows record when the defect entered and left.
@@ -22,6 +22,9 @@ model was not part of finding them, and the code base was not audited as a whole
   the CSU PRs. Examples: the wrong `plants.plt` row (KD-061), integer division (KD-063),
   `cnyld` in place of `cpyld` (KD-064), and a computed decay rate overwritten by a leftover
   line (KD-067).
+- **`.108`:** KD-090 and KD-091 were found by CSU during model validation and fixed in PRs
+  #173 and #174. KD-092–KD-099 are recorded from the swat-model PRs that fixed them; each PR
+  describes the defect, and none was traced to the release that introduced it.
 - **Status:** before this file was built, every Open row was checked against the `.107`
   source ("Checked at `.107`" or "Checked in code" in Notes). A row is **Fixed** when a later
   release's diff or PR removed the defect; the fixing release and PR are recorded.
@@ -66,7 +69,7 @@ the same review.
 | ID | Release | Source | Defect | Where | Affects | Effect | Notes |
 |---|---|---|---|---|---|---|---|
 | KD-016 | .67 | swat-model #161 | Runoff and lateral C use `vert_conc` instead of the horizontal concentration (overstated by 1/`prmt_44`) | `nut_orgnc2` | All CENTURY | output | Checked at `.107` |
-| KD-018 | .67 | swat-model #161 | `soil1%tot` zero after initialization unless carbon output is printed | `soil_nutcarb_init` | `carbon = 0` with pesticides or DRAINMOD depressional storage | output | Checked at `.107` (file unchanged) |
+| KD-018 | .67 | swat-model #161 | `soil1%tot` zero after initialization unless carbon output is printed | `soil_nutcarb_init` | `carbon = 0` with pesticides or DRAINMOD depressional storage | output | Checked at `.108` (file unchanged). Its two known consumers, `pest_pesty` kd and `swr_depstor`, read `cbn(1)` from `.108` (swat-model #308), so no known output effect remains |
 | KD-024 | .74 | #111 | `Ames_sub1/tillage.til` has no title line, so `bedderd` is read as the header and lost | `refdata/Ames_sub1/tillage.til` | Any deck built from this file; inert for Ames_sub1 | input (latent) | Checked at `.107` |
 | KD-033 | .79 | #120; again `.106` | `codes.bsn carbon` value not validated: a value from an older numbering runs to completion with no carbon model | `carbon_bsn_read` (returns unless `cswat = 2`) | Decks not updated for the renumbering | output (silent) | Checked at `.107`: no validation |
 | KD-035 | .79 | #120 | `pl_fert_wet` gate: fertilizer never enters ponded water unless `carbon = 2` | `pl_fert_wet` | `carbon ≠ 2` decks fertilizing ponded HRUs/paddies | output | Checked at `.107` |
@@ -102,7 +105,7 @@ the same review.
 | KD-042 | .84 | #127 | A shallow tillage zeroes the residual tillage factor of deeper layers | `mgt_tillfactor` | CENTURY with tillage | output | No later status recorded; file unchanged `.106`→`.107` |
 | KD-044 | .84 | — | Ames_sub1 harvest ops reference `residue`, absent from `harv.ops`, so they do nothing | `refdata/Ames_sub1` | Ames_sub1 | input | No later status recorded |
 
-## Fixed (58)
+## Fixed (68)
 
 | ID | Release | Source | Defect | Where | Affects | Effect | Fixed in | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -164,3 +167,13 @@ the same review.
 | KD-087 | not traced | — | `ch_watqual4` reused a stale algal growth rate | `ch_watqual4` | Channel water-quality decks | output | `.107` (swat-model #295) |  |
 | KD-088 | not traced | — | Climate path over 80 characters cut silently; empty file created; later segfault | climate readers | Long climate paths | crash | `.107` (swat-model #312) |  |
 | KD-089 | not traced | — | Assorted startup and loop crashes | `area_calc.out`, `pest.com`, `pest_metabolite.pes`, salt, constituents, aquifer init, H06 release, channel order, Windows link | Feature-specific | crash | `.107` (swat-model #301, #321, #322, #313, #324, #339, #359, #373, #361) |  |
+| KD-090 | before .60 | — | `soils.sol dp_tot` overwritten with the profile bottom; no soil rooting limit could be entered | `hydro_init` | Soils with a restrictive layer above the profile bottom | output | `.108` (#173/#176) |  |
+| KD-091 | before .60 | — | Water-uptake compensation allowed all unsupplied demand from above (epco nearly inert); no low-water uptake reduction | `pl_waterup` | All decks with plants | output | `.108` (#174/#177) |  |
+| KD-092 | not traced | — | Initial aquifer water table read with the record number into a per-aquifer array | `aqu_initial` | Aquifer numbers ≠ `aquifer.aqu` record numbers | output / out of bounds | `.108` (swat-model #395) |  |
+| KD-093 | not traced | — | Initial aquifer pesticide/pathogen read with the aquifer number from `aquifer.aqu` records | `aqu_read_init_cs` | Same, with pesticides or pathogens | output | `.108` (swat-model #396) |  |
+| KD-094 | not traced | — | Pesticide kd and depressional-storage OM from `soil1%tot(1)%c` (0 under `carbon = 0`; kg/ha under `carbon = 2`) | `pest_pesty`, `swr_depstor` | Pesticide or depressional-storage decks | output | `.108` (swat-model #308) |  |
+| KD-095 | not traced | — | Reservoir pesticide mixing velocity `MW·φ` (not `MW^−2/3·φ·69.35/365`), from the sediment record at the reservoir number | `res_initial` | Reservoirs with pesticides | output / out of bounds | `.108` (swat-model #341, #325) |  |
+| KD-096 | not traced | — | Channel initial bed pesticide depth from the wrong `pesticide.pes` record; pathogen initial set mis-indexed | `sd_hydsed_init` | Channels with initial pesticide/pathogen sets | output | `.108` (swat-model #329) |  |
+| KD-097 | not traced | — | Pathogen parameters read at the HRU set number; runoff removed the whole surface store daily; negative sediment term | `path_ls_*` | Pathogen decks | output | `.108` (swat-model #348, #355) |  |
+| KD-098 | not traced | — | Pesticide/pathogen yearly accumulators never reset (channel values overflow in 13–15 years); pathogen flux columns print 0; balance stocks last plant only; header names run together | pesticide and pathogen output | Pesticide and pathogen decks | output file | `.108` (swat-model #307, #333, #332, #347, #357) |  |
+| KD-099 | not traced | — | gwflow solute zeroing loop wrong index; grid solute totals not allocated | `gwflow_*` | gwflow solute decks | output / crash | `.108` (swat-model #389) |  |

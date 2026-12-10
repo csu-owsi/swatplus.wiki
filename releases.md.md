@@ -1,16 +1,16 @@
 # CSU-OWSI/swatplus (formerly odav/swatplus) — Source and Reference-Data Changes by Release
 
-**Releases 61.0.2.60-odav through 61.0.2.107-odav**
+**Releases 61.0.2.60-odav through 61.0.2.108-odav**
 
 | | |
 |---|---|
 | Repository | `github.com/CSU-OWSI/swatplus` (moved from `github.com/odav/swatplus`; tags keep the `-odav` suffix) |
-| Range | `61.0.2.60-odav` (2025-10-14) … `61.0.2.107-odav` (2026-12-04) |
-| Releases covered | 50 (`.60`, the `.60.1`/`.60.2` hotfixes, `.61`–`.107`) |
-| Pull requests | 95 CSU-OWSI PRs (#75–#159 and #161–#171; #91 and #160 were never merged), plus 96 swat-model/swatplus PRs that reached `main` through syncs (59 to `.106`, 37 in `.107`), and four direct swat-model `dev` commits in `.107` |
+| Range | `61.0.2.60-odav` (2025-10-14) … `61.0.2.108-odav` (2026-12-09) |
+| Releases covered | 51 (`.60`, the `.60.1`/`.60.2` hotfixes, `.61`–`.108`) |
+| Pull requests | 101 CSU-OWSI PRs (#75–#159 and #161–#177; #91 and #160 were never merged), plus 115 swat-model/swatplus PRs that reached `main` through syncs (59 to `.106`, 37 in `.107`, 19 in `.108`), and four direct swat-model `dev` commits in `.107` |
 | History | `main` was rebuilt on swat-model `dev` before `.107` (swat-model PR #380). Tags `.60`–`.106` are unchanged, but `.91`–`.106` are no longer ancestors of `main`. See §4 `.107` |
 | Scope | `src/` and `refdata/` (named `data/` before `.61`) only |
-| Compiled | 2026-12-04 (`.60`–`.106` compiled 2026-10-05; `.90`–`.105` first compiled 2026-09-04) |
+| Compiled | 2026-12-10 (`.108` section; `.60`–`.107` compiled 2026-12-04; `.60`–`.106` compiled 2026-10-05; `.90`–`.105` first compiled 2026-09-04) |
 
 **Two numbering spaces.** "PR #n" with no qualifier is a CSU-OWSI (ex-odav) pull request.
 Pull requests from `github.com/swat-model/swatplus` are always written "swat-model PR #n" or
@@ -39,6 +39,7 @@ edition of this document. §4 `.107`, part 6, gives the status of each of those 
 
 | Release | Date | PRs | src files | src ±| refdata files | refdata ± | Moves output | Headline |
 |---|---|---|---|---|---|---|---|---|
+| **[.108](#6102108-odav--2026-12-09)** | 2026-12-09 | #172–#177 | 59 | +1833 / −1341 | 0 | — | Code | **Root depth from `soils.sol dp_tot`; SWAT2012 water-uptake rules; gwflow heat transport; pesticide and pathogen indexing and output fixes** |
 | **[.107](#6102107-odav--2026-12-04)** | 2026-12-04 | #162–#171 | 97 | +1997 / −919 | 5 | +343 / −335 | Code + data | **History rebuilt on swat-model dev; new C factor and plant partitioning (with defects); `plants.plt` 58-column layout; CENTURY manure N conserved** |
 | **[.106](#6102106-odav--2026-09-29)** | 2026-09-29 | #161 | 127 | +4242 / −2590 | 51 (49 renamed) | +3 / −3 | Code + data | **swat-model dev sync: CENTURY becomes `carbon = 2`; `carbon = 1` silently runs nothing** |
 | **[.105](#6102105-odav--2026-09-02)** | 2026-09-02 | #159 | 4 | +45 / −29 | 0 | — | Code | **Residue harvest targeted to one plant; residue creation below `bm_min` fixed** |
@@ -129,6 +130,18 @@ consumes.
 
 | Release | PR | Affected datasets | Effect |
 |---|---|---|---|
+| [.108](#6102108-odav--2026-12-09) | #176 (#173) | HRUs whose soils.sol dp_tot is above the profile bottom (0 < dp_tot < bottom) | dp_tot is now kept as soil%zmx (was overwritten with the profile bottom), so roots stop at min(rt_dp_max, dp_tot); on tiled HRUs it also becomes the impermeable-layer depth for the shallow water table and tile flow. No change where dp_tot equals the bottom (Ames_sub1, Clayton) |
+| [.108](#6102108-odav--2026-12-09) | #177 (#174) | All decks with plants | pl_waterup: each layer compensates epco times the demand the layers above failed to supply (was all unsupplied demand; layer-2 full compensation removed), and uptake from a layer below 25% of its available water is reduced by exp(5·(4·st/fc − 1)). Less transpiration, more soil evaporation, lower yields under water stress |
+| [.108](#6102108-odav--2026-12-09) | swat-model #389 (#364) | gwflow decks with heat transport (gw_heat_flag = 1) | Channel temperature mixes land-phase heat into the gwflow channel heat; ch_watqual4 and sd_channel_control3 use ch_temp's temperature instead of the air-temperature estimate. Other decks keep 5 + 0.75·tave |
+| [.108](#6102108-odav--2026-12-09) | swat-model #389 | gwflow decks | gwflow output rewritten for consistent daily/monthly/yearly rows; solute zeroing loop indexed correctly; grid solute totals allocated; print.prt switches for gwflow obs/heat/solute per period |
+| [.108](#6102108-odav--2026-12-09) | swat-model #395 | Decks whose aquifer numbers differ from their aquifer.aqu record numbers | Initial aquifer storage uses the aquifer's own water table (was another aquifer's, zero, or out of bounds) |
+| [.108](#6102108-odav--2026-12-09) | swat-model #396 | Same, with pesticides or pathogens | Initial aquifer pesticide and pathogen values read from the aquifer's own record |
+| [.108](#6102108-odav--2026-12-09) | swat-model #308 | carbon = 0 decks with pesticides or depressional storage; carbon = 2 likewise | pest_pesty kd and swr_depstor organic matter use percent carbon cbn(1). Under carbon = 0 kd was 0, so no pesticide left HRUs on sediment; under carbon = 2 a kg/ha mass was used as a percent |
+| [.108](#6102108-odav--2026-12-09) | swat-model #341, #325 | Reservoirs with pesticides | Pesticide mixing velocity uses the documented formula MW^−2/3·φ·69.35/365 (was MW·φ, orders of magnitude too fast) and the reservoir's own sediment record (was the record at the reservoir number; out of bounds past the end of sediment.res) |
+| [.108](#6102108-odav--2026-12-09) | swat-model #329 | Channels with initial pesticide or pathogen sets | Bed active depth from the pesticide's own pesticide.pes record; pathogen initial set by its own index |
+| [.108](#6102108-odav--2026-12-09) | swat-model #348, #355 | Decks with pathogens | Each pathogen's own parameters used (was the record at the HRU's path_hru.ini set number); runoff no longer removes the whole surface-layer store every day; sediment term floored at 0 |
+| [.108](#6102108-odav--2026-12-09) | swat-model #333 | Pesticide decks with multi-plant communities | HRU pesticide balance sums foliar and in-plant stocks and wash-off over all plants (was last plant only). Output only |
+| [.108](#6102108-odav--2026-12-09) | swat-model #307, #357, #347, #332 | Pesticide and pathogen output | Yearly accumulators reset after each yearly row (channel yearly values compounded ~365× a year and overflowed after 13–15 years); pathogen flux columns no longer print 0 in monthly/yearly/average-annual rows; two pesticide header names no longer run together. Output only |
 | [.107](#6102107-odav--2026-12-04) | swat-model dev (Arnold `def20c0`/`d40ccc4`) | All decks | New USLE C factor: exp(−2·ero_rsdfac·(residue+1)/1000)·exp(−ero_biofac·above-ground biomass/1000), per plant; usle_c removed |
 | [.107](#6102107-odav--2026-12-04) | swat-model dev (Arnold `def20c0`/`d40ccc4`) | All decks | pl_partition rewritten: leaf fraction from lmf_mat (read from the wrong plant row, pldb(ipl); annual term ≈ lmf_mat all season; perennial term integer-divided); N/P fill seed→leaf→root→stem; seed P target uses cnyld |
 | [.107](#6102107-odav--2026-12-04) | swat-model dev (Arnold `9360565`/`d40ccc4`) | All decks with perennials | Leaf senescence moves 60% of leaf N/P to stem daily; dormancy drops seed only; root depth from rt_depco; new herb_perennial type; swat-model #382 caps LAI at lai_min at dormancy (dormant ET down); #381 resets igrow per plant |
@@ -300,8 +313,8 @@ unaffected however large the diff.
 | [.61](#610261-odav--2026-01-21) | data/ -> refdata/ rename (237 files); data/hru-data.hru, landuse.lum, management.sch deleted; Ames_sub1/carb_coefs.cbn; Ames_sub1/parameters.bsn | Ames_sub1 | Yes (2 files); rename and deleted root files no | Rename is content-neutral (235 of 237 byte-identical). The 3 deleted files were stray copies at the data/ root, not a deck. carb_coefs.cbn adds tn -0.5 / top 35 / tx 50 (tn is 1/10 of the code default -5: CENTURY decomposition factor down to 0.49x at 5 C); parameters.bsn sw_init 0 -> 0.5 (initial soil water fixed at half FC instead of precipitation-derived) |
 
 No `refdata/` change at all in `.60`, `.60.1`, `.60.2`, `.62`, `.63`, `.65`–`.67`, `.69`, `.72`,
-`.73`, `.76`–`.78`, `.80`, `.83`, `.86`, `.88`, `.94`, `.95`, `.99`, `.100`, `.102`, `.104` or
-`.105`. Those releases move output through code alone.
+`.73`, `.76`–`.78`, `.80`, `.83`, `.86`, `.88`, `.94`, `.95`, `.99`, `.100`, `.102`, `.104`,
+`.105` or `.108`. Those releases move output through code alone.
 
 > **Fixture retunes hidden in small diffs.** Six releases change `Ames_sub1`'s model inputs in
 > ways no PR title mentions: `.61` (`tn −0.5` in `carb_coefs.cbn`, one tenth of the code default,
@@ -330,7 +343,7 @@ No `refdata/` change at all in `.60`, `.60.1`, `.60.2`, `.62`, `.63`, `.65`–`.
 
 ## 3. Cross-cutting themes
 
-The 50 releases group into eleven threads. Threads A–D run through the whole range; E–K are
+The 51 releases group into eleven threads. Threads A–D run through the whole range; E–K are
 narrower.
 
 **A. Carbon-mode numbering** *(.70, .79, .106; PRs #105, #106, #120, #161)*
@@ -440,6 +453,121 @@ all three.
 ---
 
 ## 4. Release-by-release detail
+
+### [61.0.2.108-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.108-odav) — 2026-12-09
+
+**[PR #172](https://github.com/CSU-OWSI/swatplus/pull/172)** — *CI: release each build's zip from its own matrix job* ·
+**[PR #175](https://github.com/CSU-OWSI/swatplus/pull/175)** — *CI: re-enable Windows ifx, macOS runners macos-26 + macos-15-intel* ·
+**[PR #173](https://github.com/CSU-OWSI/swatplus/pull/173) / [#176](https://github.com/CSU-OWSI/swatplus/pull/176)** — *Honour dp_tot in soils.sol as the soil's root-restricting depth* ·
+**[PR #174](https://github.com/CSU-OWSI/swatplus/pull/174) / [#177](https://github.com/CSU-OWSI/swatplus/pull/177)** — *pl_waterup: SWAT2012 uptake compensation and 25%-of-AWC low-water reduction*
+
+**Executables** — six zips: linux gnu and ifx, windows gnu and ifx, mac x86_64 gnu and ifort.
+There is no mac arm64 build: the `macos-26` jobs again got no runner, and PR #175 added the
+`macos-15-intel` jobs so that a release still gets macOS zips when that happens. The Windows
+ifx build returns (PR #175), with the Intel and MSVC runtimes linked statically.
+
+`.108` descends from `.107` (`main` at `54d790d`). The release lists five PRs; #172 and #175
+change only `.github/workflows/build.yml`. The two fix PRs, #173 and #174, were merged into
+same-named CSU-OWSI branches that #176 and #177 then merged into `main`. Each fix branch had
+swat-model `dev` merged in up to `6afbde2` (2026-12-09), so they also carry **19 swat-model
+pull requests** that no PR in the release body names. Net tag diff: **59 source files,
++1,833 / −1,341**; no `refdata/` change.
+
+#### 1. CSU changes
+
+- **`dp_tot` honoured (PR #173/#176, `hydro_init`).** `soils.sol dp_tot` is read into
+  `soil%zmx`, but `hydro_init` overwrote it with the profile bottom for every HRU, so only
+  `plants.plt rt_dp_max` limited roots. It is now kept when 0 < `dp_tot` ≤ profile bottom, and
+  `pl_root_gro` caps roots at the lesser of the two. On tiled HRUs `soil%zmx` is also the
+  impermeable-layer depth used by `swr_percmain` and `swr_drains`, so a shallower `dp_tot` moves
+  that reference too. No change where `dp_tot` equals the profile bottom, which is the case
+  for all three shipped fixtures; Mead and Riesel ran byte-identical. In CSU validation on the
+  Goodwater deck, with its restrictive layer entered, yield bias went from −39.6% to −4.2%.
+- **Plant water uptake (PR #174/#177, `pl_waterup`).** Restores the SWAT2012 (`swu.f`) rules:
+  a layer compensates `epco` times the demand the layers above *failed to supply* (the old
+  form compensated for all demand above whatever was supplied, so `epco` had almost no effect
+  above ~0.05, and layer 2 had full compensation); and uptake from a layer below 25% of its
+  available water is multiplied by `exp(5·(4·st/fc − 1))` (0.37 at 20%, 0.0067 at wilting
+  point). No input change. Moves output for every deck with plants: in the PR's test deck
+  transpiration fell 28 mm/yr, soil evaporation rose 26 mm/yr, corn −5%, soybean −10%.
+
+#### 2. swat-model `dev`, 2026-12-02 to 2026-12-09
+
+**gwflow heat transport ([#389](https://github.com/swat-model/swatplus/pull/389), R. Bailey's
+[#364](https://github.com/swat-model/swatplus/pull/364)).** Most of the line count
+(`gwflow_output` alone is +992 / −617). #389 applies #364 and then re-applies five `dev`
+commits #364 would have reverted: aquifer delay in days (`gw_delay_days`), `ch_temp` summing
+over all routing units with a per-channel shade factor, average-annual gwflow output when the
+run ends on day 0, storage change divided by years, and `print.prt` switches applied before
+files open. It also fixes the solute zeroing loop index and allocates the grid solute totals.
+**Temperature:** with gwflow and `gw_heat_flag = 1`, `ch_temp` mixes land-phase heat into the
+gwflow channel heat, and `ch_watqual4` and `sd_channel_control3` use that temperature. All
+other decks keep the air-temperature estimate `5 + 0.75·tave` in water quality; `ch_temp`
+still runs for them.
+
+**Aquifer indexing ([#395](https://github.com/swat-model/swatplus/pull/395),
+[#396](https://github.com/swat-model/swatplus/pull/396), merged through `main` and #397).**
+`aqu_initial` took the starting water table from `aqu_d(iaqdb)` — indexed by aquifer but
+given the `aquifer.aqu` record number — and `aqu_read_init_cs` read pesticide and pathogen
+starting values from `aqudb(iaq)`, the reverse mistake. Any deck whose aquifer numbers and
+record numbers differ started aquifers from the wrong record (or out of bounds).
+
+**Pesticides (Vahid Rafiei).**
+- [#308](https://github.com/swat-model/swatplus/pull/308): `pest_pesty` kd and `swr_depstor`
+  organic matter read `soil1%tot(1)%c`, which is 0 under `carbon = 0` (KD-018) and a kg/ha
+  mass under `carbon = 2`. Both now use `cbn(1)`. Under `carbon = 0` no pesticide left an HRU
+  on sediment before this.
+- [#341](https://github.com/swat-model/swatplus/pull/341),
+  [#325](https://github.com/swat-model/swatplus/pull/325): the reservoir pesticide mixing
+  velocity was `MW·φ`; it is now the documented `MW^−2/3·φ·69.35/365`, as in channels — about
+  five orders of magnitude slower — and uses the reservoir's own `sediment.res` record.
+- [#329](https://github.com/swat-model/swatplus/pull/329): channel initial bed pesticide takes
+  its active depth from the pesticide's own record; the pathogen initial set uses its own index.
+- [#333](https://github.com/swat-model/swatplus/pull/333),
+  [#307](https://github.com/swat-model/swatplus/pull/307),
+  [#332](https://github.com/swat-model/swatplus/pull/332) (output only): balance stocks and
+  wash-off summed over all plants; five yearly accumulators reset after each yearly row (the
+  two channel ones compounded about 365-fold a year and overflowed in 13–15-year runs); two
+  header names separated.
+
+**Pathogens (Vahid Rafiei).**
+- [#348](https://github.com/swat-model/swatplus/pull/348): the land routines read parameters
+  from the record at the HRU's `path_hru.ini` set number instead of the pathogen's own.
+- [#355](https://github.com/swat-model/swatplus/pull/355): `path_ls_runoff` removed the whole
+  surface-layer store every day, with or without runoff; the sediment term is floored at 0.
+- [#347](https://github.com/swat-model/swatplus/pull/347),
+  [#357](https://github.com/swat-model/swatplus/pull/357) (output only): flux columns no longer
+  print 0 in monthly/yearly/average-annual rows; the yearly balance is reset after its row.
+
+**Performance, no output change intended (Yoel Sevi, [#374](https://github.com/swat-model/swatplus/pull/374)–[#377](https://github.com/swat-model/swatplus/pull/377)).**
+Early return from carbon/LSU output routines whose tables are all off; incoming-hydrograph
+resets only for objects with inflows; empty residue pools skipped in `cbn_rsd_transfer` and
+`cbn_surfrsd_decomp`; the underflow guards in the mass and hydrograph `*` operators inlined.
+The PRs report identical output on their test models.
+
+[#386](https://github.com/swat-model/swatplus/pull/386) (reservoir surface area at principal
+volume) reached `main` here too, but `res_initial` already had that change from `dev` in
+`.107`; it adds nothing.
+
+#### 3. Moving a deck from `.107` to `.108`
+
+- No input-format change; `.107` decks run unchanged.
+- Expect output to move for every deck with plants (water uptake), and for decks with
+  `dp_tot` above the profile bottom, gwflow heat transport, pesticides, pathogens, or aquifer
+  numbers that differ from their record numbers.
+- Pesticide and pathogen yearly and average-annual output from `.107` and earlier is not
+  comparable: several columns were cumulative, zero, or truncated.
+- Check `dp_tot` in `soils.sol`: placeholder values now limit rooting (one CSU watershed
+  deck has seven soils at 25.4 mm).
+
+#### 4. Status at `.108` of defects open at `.107`
+
+| Defect | Status at `.108` |
+|---|---|
+| `carbon = 0`: `soil1%tot` zero after initialization unless carbon output printed (`.67`, KD-018) | Still present, but `pest_pesty` and `swr_depstor` no longer read it (swat-model #308) |
+| Other rows of the `.107` table | Unchanged: none of their files changed |
+
+---
 
 ### [61.0.2.107-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.107-odav) — 2026-12-04
 

@@ -1,9 +1,9 @@
 # Output changes — CSU-OWSI/swatplus
 
 Ledger of every change, by release, that moves model output: from source code (part A) or
-from the shipped reference decks (part B). **As of `61.0.2.107-odav` (`2031db8`, 2026-12-04).**
+from the shipped reference decks (part B). **As of `61.0.2.108-odav` (`54d790d`, 2026-12-09).**
 
-Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04). The text of
+Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04; `.108` rows added 2026-12-10). The text of
 each row is that document's; this file adds IDs, a kind, links to
 [`known_defects.md`](Known-Defects) and a measurement column.
 
@@ -150,6 +150,15 @@ each row is that document's; this file adds IDs, a kind, links to
 | OC-123 | .107 | #166 | fix | CENTURY with organic fertilizer.frt entries | No carbon added (was 10:1 C:N into hs/meta/str/lig/nonlig); organic N/P to slow humus only | KD-045 | — |
 | OC-124 | .107 | #166 | fix | carbon = 0 with organic-P fertilizer | Active humus P no longer replaced by stable humus P at each application | KD-002 | — |
 | OC-125 | .107 | #167 | fix | Decks using manure allocation | Feature runs for the first time; manure applied through pl_manure | KD-003 | — |
+| OC-126 | .108 | #173/#176 | fix | HRUs with soils.sol dp_tot above the profile bottom | Roots stop at min(rt_dp_max, dp_tot); on tiled HRUs dp_tot is also the impermeable-layer depth. No change where dp_tot = profile bottom (all fixtures) | KD-090 | Goodwater yield bias −39.6% → −4.2% (CSU validation) |
+| OC-127 | .108 | #174/#177 | fix | All decks with plants | SWAT2012 uptake compensation (epco × unsupplied demand) and exp(5·(4·st/fc − 1)) reduction below 25% of available water | KD-091 | PR test deck: transpiration −28 mm/yr, soil evaporation +26 mm/yr, corn −5%, soybean −10% |
+| OC-128 | .108 | swat-model #389 (#364) | change | gwflow with heat transport | Channel temperature from gwflow heat mixing; used by ch_watqual4 and sd_channel_control3. Other decks keep 5 + 0.75·tave | — | — |
+| OC-129 | .108 | swat-model #389 | fix | gwflow decks | gwflow output rows made consistent; solute zeroing index; grid solute totals allocated | KD-099 | — |
+| OC-130 | .108 | swat-model #395, #396 | fix | Aquifer numbers ≠ aquifer.aqu record numbers | Initial water table, pesticide and pathogen from the aquifer's own record | KD-092, KD-093 | — |
+| OC-131 | .108 | swat-model #308 | fix | Pesticide or depressional-storage decks | kd and OM from percent carbon; under carbon = 0 pesticide now leaves HRUs on sediment | KD-094, KD-018 | — |
+| OC-132 | .108 | swat-model #341, #325, #329 | fix | Reservoirs and channels with pesticides or pathogens | Reservoir mixing velocity by the documented formula (~10⁵× slower); own sediment record; channel bed depth and pathogen sets from their own records | KD-095, KD-096 | — |
+| OC-133 | .108 | swat-model #348, #355 | fix | Pathogen decks | Each pathogen's own parameters; surface store no longer emptied daily; sediment term ≥ 0 | KD-097 | — |
+| OC-134 | .108 | swat-model #307, #333, #332, #347, #357 | fix | Pesticide and pathogen output | Yearly accumulators reset; flux columns filled; stocks over all plants; headers separated. Output files only | KD-098 | — |
 
 ## B. Reference-data changes
 
