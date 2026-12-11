@@ -1,9 +1,9 @@
 # Known defects — CSU-OWSI/swatplus
 
 Ledger of defects found in the model source and reference data, one row per defect, kept in
-step with the release documents. **As of `61.0.2.108-odav` (`54d790d`, 2026-12-09).**
+step with the release documents. **As of `61.0.2.109-odav` (`d0ecbb5`, 2026-12-11).**
 
-Seeded from *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04); `.108` rows added 2026-12-10. The status of
+Seeded from *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04); `.108` rows added 2026-12-10; `.109` rows 2026-12-11. The status of
 every **Open** row was checked against the `.107` source for that document. **Unverified**
 rows were recorded when introduced, but no later release document states whether they were
 fixed; check them at the next release. **Fixed** rows record when the defect entered and left.
@@ -25,6 +25,10 @@ model was not part of finding them, and the code base was not audited as a whole
 - **`.108`:** KD-090 and KD-091 were found by CSU during model validation and fixed in PRs
   #173 and #174. KD-092–KD-099 are recorded from the swat-model PRs that fixed them; each PR
   describes the defect, and none was traced to the release that introduced it.
+- **`.109`:** KD-100 was found by CSU while calibrating winter wheat on Goodwater Creek Field 1
+  (the plant never developed) and fixed in PR #183. Every Open and Unverified row was
+  rechecked: only `plant_init.f90` changed, so none of them moved (KD-062, in `pl_partition`,
+  is still open).
 - **Status:** before this file was built, every Open row was checked against the `.107`
   source ("Checked at `.107`" or "Checked in code" in Notes). A row is **Fixed** when a later
   release's diff or PR removed the defect; the fixing release and PR are recorded.
@@ -105,7 +109,7 @@ the same review.
 | KD-042 | .84 | #127 | A shallow tillage zeroes the residual tillage factor of deeper layers | `mgt_tillfactor` | CENTURY with tillage | output | No later status recorded; file unchanged `.106`→`.107` |
 | KD-044 | .84 | — | Ames_sub1 harvest ops reference `residue`, absent from `harv.ops`, so they do nothing | `refdata/Ames_sub1` | Ames_sub1 | input | No later status recorded |
 
-## Fixed (68)
+## Fixed (69)
 
 | ID | Release | Source | Defect | Where | Affects | Effect | Fixed in | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -177,3 +181,4 @@ the same review.
 | KD-097 | not traced | — | Pathogen parameters read at the HRU set number; runoff removed the whole surface store daily; negative sediment term | `path_ls_*` | Pathogen decks | output | `.108` (swat-model #348, #355) |  |
 | KD-098 | not traced | — | Pesticide/pathogen yearly accumulators never reset (channel values overflow in 13–15 years); pathogen flux columns print 0; balance stocks last plant only; header names run together | pesticide and pathogen output | Pesticide and pathogen decks | output file | `.108` (swat-model #307, #333, #332, #347, #357) |  |
 | KD-099 | not traced | — | gwflow solute zeroing loop wrong index; grid solute totals not allocated | `gwflow_*` | gwflow solute decks | output / crash | `.108` (swat-model #389) |  |
+| KD-100 | before .60 | — | Negative `days_mat` (heat units to maturity) set `phumat = -phumat` while `phumat` is still 0: the plant never develops; `pl_partition` divides by `phumat` (Debug SIGFPE, Release NaN) | `plant_init` | Plants with a negative `days_mat` in `plants.plt` (none in refdata) | output / crash | `.109` (#183 `fix_days_mat`) | Present from the initial import (`df07e3f`, 2024-03-05). Goodwater winter wheat 0 → 0.35 t/ha (comparison run) |

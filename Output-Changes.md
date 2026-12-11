@@ -1,9 +1,9 @@
 # Output changes — CSU-OWSI/swatplus
 
 Ledger of every change, by release, that moves model output: from source code (part A) or
-from the shipped reference decks (part B). **As of `61.0.2.108-odav` (`54d790d`, 2026-12-09).**
+from the shipped reference decks (part B). **As of `61.0.2.109-odav` (`d0ecbb5`, 2026-12-11).**
 
-Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04; `.108` rows added 2026-12-10). The text of
+Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04; `.108` rows added 2026-12-10; `.109` rows 2026-12-11). The text of
 each row is that document's; this file adds IDs, a kind, links to
 [`known_defects.md`](Known-Defects) and a measurement column.
 
@@ -17,7 +17,7 @@ each row is that document's; this file adds IDs, a kind, links to
 - **Defects** lists the [`known_defects.md`](Known-Defects) IDs a row introduces or fixes.
 - **Measured** says where a size of effect comes from: "PR body" (the PR author's test),
   "run" (a comparison run of consecutive tags, with deck and variable), or "—" (not measured).
-  **No row has yet been measured by a comparison run.**
+  OC-135 (`.109`) is the first row measured by a comparison run; earlier rows were not.
 - Release numbers use the `carbon` numbering live at that release (`.79`–`.105`: CENTURY is
   `cswat = 1`; `.106` on: `cswat = 2`).
 
@@ -159,6 +159,7 @@ each row is that document's; this file adds IDs, a kind, links to
 | OC-132 | .108 | swat-model #341, #325, #329 | fix | Reservoirs and channels with pesticides or pathogens | Reservoir mixing velocity by the documented formula (~10⁵× slower); own sediment record; channel bed depth and pathogen sets from their own records | KD-095, KD-096 | — |
 | OC-133 | .108 | swat-model #348, #355 | fix | Pathogen decks | Each pathogen's own parameters; surface store no longer emptied daily; sediment term ≥ 0 | KD-097 | — |
 | OC-134 | .108 | swat-model #307, #333, #332, #347, #357 | fix | Pesticide and pathogen output | Yearly accumulators reset; flux columns filled; stocks over all plants; headers separated. Output files only | KD-098 | — |
+| OC-135 | .109 | #183 `fix_days_mat` | fix | Plants with a negative days_mat in plants.plt | phumat = −days_mat (was left at 0): such plants develop and yield; pl_partition divide-by-zero removed | KD-100 | run: .108 vs .109, Release. refdata Ames_sub1/Clayton/Osu_1hru, Mead US-Ne1/2/3 and Riesel identical (line 1 skipped); Goodwater Field 1 wheat 0 → 0.35 t/ha, eplant 288 → 331 mm/yr, runoff bias −4.1% → −6.4% |
 
 ## B. Reference-data changes
 

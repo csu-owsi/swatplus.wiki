@@ -1,16 +1,16 @@
 # CSU-OWSI/swatplus (formerly odav/swatplus) — Source and Reference-Data Changes by Release
 
-**Releases 61.0.2.60-odav through 61.0.2.108-odav**
+**Releases 61.0.2.60-odav through 61.0.2.109-odav**
 
 | | |
 |---|---|
 | Repository | `github.com/CSU-OWSI/swatplus` (moved from `github.com/odav/swatplus`; tags keep the `-odav` suffix) |
-| Range | `61.0.2.60-odav` (2025-10-14) … `61.0.2.108-odav` (2026-12-09) |
-| Releases covered | 51 (`.60`, the `.60.1`/`.60.2` hotfixes, `.61`–`.108`) |
-| Pull requests | 101 CSU-OWSI PRs (#75–#159 and #161–#177; #91 and #160 were never merged), plus 115 swat-model/swatplus PRs that reached `main` through syncs (59 to `.106`, 37 in `.107`, 19 in `.108`), and four direct swat-model `dev` commits in `.107` |
+| Range | `61.0.2.60-odav` (2025-10-14) … `61.0.2.109-odav` (2026-12-11) |
+| Releases covered | 52 (`.60`, the `.60.1`/`.60.2` hotfixes, `.61`–`.109`) |
+| Pull requests | 102 CSU-OWSI PRs (#75–#159, #161–#177 and #183; #91, #160 and #178–#182 never reached `main`), plus 115 swat-model/swatplus PRs that reached `main` through syncs (59 to `.106`, 37 in `.107`, 19 in `.108`, none in `.109`), and four direct swat-model `dev` commits in `.107` |
 | History | `main` was rebuilt on swat-model `dev` before `.107` (swat-model PR #380). Tags `.60`–`.106` are unchanged, but `.91`–`.106` are no longer ancestors of `main`. See §4 `.107` |
 | Scope | `src/` and `refdata/` (named `data/` before `.61`) only |
-| Compiled | 2026-12-10 (`.108` section; `.60`–`.107` compiled 2026-12-04; `.60`–`.106` compiled 2026-10-05; `.90`–`.105` first compiled 2026-09-04) |
+| Compiled | 2026-12-11 (`.109` section; `.108` compiled 2026-12-10; `.60`–`.107` compiled 2026-12-04; `.60`–`.106` compiled 2026-10-05; `.90`–`.105` first compiled 2026-09-04) |
 
 **Two numbering spaces.** "PR #n" with no qualifier is a CSU-OWSI (ex-odav) pull request.
 Pull requests from `github.com/swat-model/swatplus` are always written "swat-model PR #n" or
@@ -30,7 +30,7 @@ was live at that release. The `codes.bsn` key is `carbon`; the code variable is 
 | `.60`–`.69` | static | C-FARM partial stub (fertilizer, manure, grazing, burn blocks; no decomposition) | CENTURY (original port) | — |
 | `.70`–`.78` | static | C-FARM stub | CENTURY (original port) | **CSU CENTURY** (new at `.70`) |
 | `.79`–`.105` | static | **CSU CENTURY** (was 3) | silently no carbon model | silently no carbon model |
-| `.106`–`.107` | static | C-FARM, reserved, silently no carbon model | **CENTURY** (swat-model/dev numbering) | — |
+| `.106`–`.109` | static | C-FARM, reserved, silently no carbon model | **CENTURY** (swat-model/dev numbering) | — |
 
 A deck that does not change `carbon` across `.79` or `.106` still runs to completion, with no
 error message, but without the carbon model it was written for. See §3.A.
@@ -44,6 +44,7 @@ edition of this document. §4 `.107`, part 6, gives the status of each of those 
 
 | Release | Date | PRs | src files | src ±| refdata files | refdata ± | Moves output | Headline |
 |---|---|---|---|---|---|---|---|---|
+| **[.109](#6102109-odav--2026-12-11)** | 2026-12-11 | #183 | 1 | +2 / −2 | 0 | — | Code | **Negative `days_mat` (heat units to maturity) honoured: such plants now grow; `pl_partition` divide-by-zero removed** |
 | **[.108](#6102108-odav--2026-12-09)** | 2026-12-09 | #172–#177 | 59 | +1833 / −1341 | 0 | — | Code | **Root depth from `soils.sol dp_tot`; SWAT2012 water-uptake rules; gwflow heat transport; pesticide and pathogen indexing and output fixes** |
 | **[.107](#6102107-odav--2026-12-04)** | 2026-12-04 | #162–#171 | 97 | +1997 / −919 | 5 | +343 / −335 | Code + data | **History rebuilt on swat-model dev; new C factor and plant partitioning (with defects); `plants.plt` 58-column layout; CENTURY manure N conserved** |
 | **[.106](#6102106-odav--2026-09-29)** | 2026-09-29 | #161 | 127 | +4242 / −2590 | 51 (49 renamed) | +3 / −3 | Code + data | **swat-model dev sync: CENTURY becomes `carbon = 2`; `carbon = 1` silently runs nothing** |
@@ -135,6 +136,7 @@ consumes.
 
 | Release | PR | Affected datasets | Effect |
 |---|---|---|---|
+| [.109](#6102109-odav--2026-12-11) | #183 `fix_days_mat` | Plants with a negative days_mat (heat units to maturity) in plants.plt | phumat is now −days_mat (was left at 0), so these plants develop and yield; removes the pl_partition divide-by-zero (Debug SIGFPE, Release NaN). Goodwater winter wheat 0 → 0.35 t/ha; shipped decks, Mead and Riesel unchanged (comparison run) |
 | [.108](#6102108-odav--2026-12-09) | #176 (#173) `fix_soil_zmx` | HRUs whose soils.sol dp_tot is above the profile bottom (0 < dp_tot < bottom) | dp_tot is now kept as soil%zmx (was overwritten with the profile bottom), so roots stop at min(rt_dp_max, dp_tot); on tiled HRUs it also becomes the impermeable-layer depth for the shallow water table and tile flow. No change where dp_tot equals the bottom (Ames_sub1, Clayton) |
 | [.108](#6102108-odav--2026-12-09) | #177 (#174) `fix_pl_waterup` | All decks with plants | pl_waterup: each layer compensates epco times the demand the layers above failed to supply (was all unsupplied demand; layer-2 full compensation removed), and uptake from a layer below 25% of its available water is reduced by exp(5·(4·st/fc − 1)). Less transpiration, more soil evaporation, lower yields under water stress |
 | [.108](#6102108-odav--2026-12-09) | swat-model #389 (#364) | gwflow decks with heat transport (gw_heat_flag = 1) | Channel temperature mixes land-phase heat into the gwflow channel heat; ch_watqual4 and sd_channel_control3 use ch_temp's temperature instead of the air-temperature estimate. Other decks keep 5 + 0.75·tave |
@@ -458,6 +460,62 @@ all three.
 ---
 
 ## 4. Release-by-release detail
+
+### [61.0.2.109-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.109-odav) — 2026-12-11
+
+**[PR #183](https://github.com/CSU-OWSI/swatplus/pull/183)** (`fix_days_mat`) — *Use a negative days_mat as heat units to maturity, as documented*
+
+**Executables** — six zips: linux gnu and ifx, windows gnu and ifx, mac x86_64 gnu and ifort.
+As at `.108`, there is no mac arm64 build.
+
+`.109` descends from `.108` (`main` at `d0ecbb5`). The release has one PR, and the tag diff is
+exactly that PR: **1 source file, +2 / −2** (`plant_init.f90`); no `refdata/` change. No
+swat-model `dev` work arrived: swat-model `dev` is still at `6afbde2`, which `.108` already
+contains. PR #183 went straight from its branch into `main`; PR #178, an earlier PR for the
+same branch from the `fgeter` fork, was superseded and never reached `main`.
+
+#### 1. CSU change
+
+- **Negative `days_mat` honoured (PR #183, `plant_init`; KD-100).** A negative `days_mat` in
+  `plants.plt` is documented as heat units to maturity (−`days_mat`, °C·days). `plant_init`
+  set `phumat = -pcom%plcur%phumat`, but `phumat` is still 0 at that point, so it stayed 0.
+  `pl_nut_demand` adds heat units only when `phumat > 0.1`, so the plant never developed: no
+  growth stages and no yield. `pl_partition` also divides `phuacc` by `phumat` (line 47) on
+  every day the plant grows; Debug builds stop there with SIGFPE, and Release continues with a
+  NaN. `phumat` is now `-Real(days_mat)`. The defect was present from the initial import
+  (`df07e3f`, 2024-03-05). Plants with `days_mat` ≥ 0 are unchanged, and none of the three
+  shipped decks has a negative value.
+
+#### 2. Effect on output: measured
+
+This is the first release in this document checked by a comparison run of consecutive tags.
+`.108` and `.109` were built from their tags (gfortran 15.2, Release) and run on the same
+inputs; output files were compared with line 1 (the version stamp) skipped.
+
+| Deck | `.108` → `.109` |
+|---|---|
+| refdata Ames_sub1, Clayton, Osu_1hru | Identical (all 25, 23 and 43 output files) |
+| Mead US-Ne1, US-Ne2, US-Ne3 and Riesel (CSU validation decks, not shipped) | Identical (all 27, 27, 27 and 25 output files) |
+| Goodwater Creek Field 1 (CSU validation deck, not shipped; winter wheat `days_mat` −2300) | Wheat 0 → 0.35 t/ha (r with observed yields .76), fraction of heat units at harvest 0 → 0.79. Plant transpiration 288 → 331 mm/yr, soil evaporation 407 → 372, ET 696 → 702. Weir runoff bias −4.1% → −6.4% (daily NSE .647 → .648). Corn unchanged; soybean 1.45 → 1.46 t/ha |
+
+The `.108` runs reproduced the scores recorded for `.108` on 2026-12-10 exactly. Wheat reaches
+only 0.79 of its heat units because `pl_dormant` resets a cold annual's accumulated heat units
+to 0 when winter dormancy ends, and its yield stays well below the observed ~2.5 t/ha.
+
+#### 3. Moving a deck from `.108` to `.109`
+
+- No input-format change; `.108` decks run unchanged.
+- Output changes only for decks with a negative `days_mat` in `plants.plt`. Those plants now
+  grow; before `.109` they never developed, and a Debug build stopped in `pl_partition`.
+  Results from such decks before `.109` should not be used.
+- A fall-planted crop given heat units this way reaches about 0.8 of them by harvest (see
+  part 2): calibrate with that in mind.
+
+#### 4. Status at `.109` of defects open at `.108`
+
+Unchanged: only `plant_init.f90` changed, and it fixes KD-100, which was not yet recorded.
+
+---
 
 ### [61.0.2.108-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.108-odav) — 2026-12-09
 
@@ -5282,23 +5340,25 @@ explained by rename accounting:
 .66    81118a1f  PR #99       .80   75c900bf  PR #121      .93   a989a209  PR #144      .105  743f1225  PR #159
 .67    1006b3d3  PR #102      .81   d95c78e1  PR #122      .94   ee917117  PR #145      .106  dae283fc  PR #161
 .68    d2dc2086  PR #103      .82   5e6aa058  PR #123      .95   a4466e89  PR #147      .107  2031db86  PR #171
-.69    d8f83eb4  PR #104      .83   4e40ddaa  PR #124      .96   918eb3b7  PR #148
-.70    77142b9b  PR #106      .84   4352ad41  CI commit
+.69    d8f83eb4  PR #104      .83   4e40ddaa  PR #124      .96   918eb3b7  PR #148      .108  54d790d8  PR #177
+.70    77142b9b  PR #106      .84   4352ad41  CI commit                                 .109  d0ecbb55  PR #183
 .71    0a0fc387  PR #107
 ```
 
 `.63`'s tag commit merges swat-model PR #151, which carries the same single commit as CSU PR #92.
 `.84`'s tag commit is a CI commit, so its executables are linked from PR #128. `.62` has no
-executables attached, and neither has `.107` (its release build failed on an unacquired macOS
-runner; §4). The windows/ifx build is published through `.83` and dropped from `.84` on.
+executables attached. `.107` had none when its section was written (its release build failed on
+an unacquired macOS runner; §4); it now has three zips (linux gnu and ifx, windows gnu). The
+windows/ifx build is published through `.83`, dropped from `.84`, and back from `.108`.
 
-**Sources.** Git history of `github.com/CSU-OWSI/swatplus` at `61.0.2.106-odav` (`dae283f`) and
-`61.0.2.107-odav` (`2031db8`), and of `github.com/swat-model/swatplus` `dev` at `43ce545`.
+**Sources.** Git history of `github.com/CSU-OWSI/swatplus` at `61.0.2.106-odav` (`dae283f`),
+`61.0.2.107-odav` (`2031db8`), `61.0.2.108-odav` (`54d790d`) and `61.0.2.109-odav` (`d0ecbb5`),
+and of `github.com/swat-model/swatplus` `dev` at `43ce545` (`.107`) and `6afbde2` (`.108`, `.109`).
 PR titles and bodies come from the GitHub REST API (`/repos/CSU-OWSI/swatplus/pulls` and
 `/repos/swat-model/swatplus/pulls`), and release assets from `/repos/CSU-OWSI/swatplus/releases`.
 Release bodies on GitHub still link `github.com/odav/swatplus`; the links here are rewritten to
 CSU-OWSI. Descriptions of PRs with empty or one-line bodies were derived from the commit
 messages and diffs. Output effects are from code reading unless a section says otherwise; the
 model was run only where §4 says so. For `.107`, figures quoted from swat-model PR bodies (test
-cases, before/after values) are the PR authors' measurements; nothing was built or run for this
-edition.
+cases, before/after values) are the PR authors' measurements; nothing was built or run for that
+edition. For `.109`, `.108` and `.109` were built from their tags and run (§4 `.109`, part 2).
