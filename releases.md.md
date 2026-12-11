@@ -17,6 +17,11 @@ Pull requests from `github.com/swat-model/swatplus` are always written "swat-mod
 "swat-model #n" and linked there. The two ranges overlap (both have a #130–#161), so the
 qualifier matters.
 
+**Branch names.** From `.107` (PR #162) on, each CSU-OWSI PR is followed by the branch it came
+from in backticks, e.g. PR #173 / #176 (`fix_soil_zmx`). A paired PR (contributor PR into a
+CSU-OWSI branch, then that branch into `main`) uses the same branch name for both. Earlier PRs
+all came from `fgeter:main`, so they carry no branch name.
+
 **`cswat` numbering changed twice in this range.** Each release section uses the numbering that
 was live at that release. The `codes.bsn` key is `carbon`; the code variable is `bsn_cc%cswat`.
 
@@ -130,8 +135,8 @@ consumes.
 
 | Release | PR | Affected datasets | Effect |
 |---|---|---|---|
-| [.108](#6102108-odav--2026-12-09) | #176 (#173) | HRUs whose soils.sol dp_tot is above the profile bottom (0 < dp_tot < bottom) | dp_tot is now kept as soil%zmx (was overwritten with the profile bottom), so roots stop at min(rt_dp_max, dp_tot); on tiled HRUs it also becomes the impermeable-layer depth for the shallow water table and tile flow. No change where dp_tot equals the bottom (Ames_sub1, Clayton) |
-| [.108](#6102108-odav--2026-12-09) | #177 (#174) | All decks with plants | pl_waterup: each layer compensates epco times the demand the layers above failed to supply (was all unsupplied demand; layer-2 full compensation removed), and uptake from a layer below 25% of its available water is reduced by exp(5·(4·st/fc − 1)). Less transpiration, more soil evaporation, lower yields under water stress |
+| [.108](#6102108-odav--2026-12-09) | #176 (#173) `fix_soil_zmx` | HRUs whose soils.sol dp_tot is above the profile bottom (0 < dp_tot < bottom) | dp_tot is now kept as soil%zmx (was overwritten with the profile bottom), so roots stop at min(rt_dp_max, dp_tot); on tiled HRUs it also becomes the impermeable-layer depth for the shallow water table and tile flow. No change where dp_tot equals the bottom (Ames_sub1, Clayton) |
+| [.108](#6102108-odav--2026-12-09) | #177 (#174) `fix_pl_waterup` | All decks with plants | pl_waterup: each layer compensates epco times the demand the layers above failed to supply (was all unsupplied demand; layer-2 full compensation removed), and uptake from a layer below 25% of its available water is reduced by exp(5·(4·st/fc − 1)). Less transpiration, more soil evaporation, lower yields under water stress |
 | [.108](#6102108-odav--2026-12-09) | swat-model #389 (#364) | gwflow decks with heat transport (gw_heat_flag = 1) | Channel temperature mixes land-phase heat into the gwflow channel heat; ch_watqual4 and sd_channel_control3 use ch_temp's temperature instead of the air-temperature estimate. Other decks keep 5 + 0.75·tave |
 | [.108](#6102108-odav--2026-12-09) | swat-model #389 | gwflow decks | gwflow output rewritten for consistent daily/monthly/yearly rows; solute zeroing loop indexed correctly; grid solute totals allocated; print.prt switches for gwflow obs/heat/solute per period |
 | [.108](#6102108-odav--2026-12-09) | swat-model #395 | Decks whose aquifer numbers differ from their aquifer.aqu record numbers | Initial aquifer storage uses the aquifer's own water table (was another aquifer's, zero, or out of bounds) |
@@ -154,10 +159,10 @@ consumes.
 | [.107](#6102107-odav--2026-12-04) | swat-model #297 | Decks with reservoirs or wetlands | Sediment released when storage is at or below nsed |
 | [.107](#6102107-odav--2026-12-04) | swat-model #316, #320, #354, #315 | Tile drains below the profile; decision-table tile_install, manure and tillage actions | Lost tile water stops; installed tiles drain; dtbl manure applies nutrients; dtbl `tillage` mixes |
 | [.107](#6102107-odav--2026-12-04) | swat-model #302, #303, #304, #306, #330, #338, #351, #295 | Channel temperature, gwflow calibration, pesticide sets, pathogens, decks without om_water.ini sets, channel algae | Out-of-bounds reads and silently skipped inputs fixed (see §4 .107, part 4) |
-| [.107](#6102107-odav--2026-12-04) | #167 | CENTURY (carbon = 2) with manu, dtbl manure or grazing | hs+meta+str receive the applied organic N once (was 1.5× at rtof 0.5); metabolic N no longer scaled by fcbn |
-| [.107](#6102107-odav--2026-12-04) | #166 | CENTURY with organic fertilizer.frt entries | No carbon added (was 10:1 C:N into hs/meta/str/lig/nonlig); organic N/P to slow humus only |
-| [.107](#6102107-odav--2026-12-04) | #166 | carbon = 0 with organic-P fertilizer | Active humus P no longer replaced by stable humus P at each application |
-| [.107](#6102107-odav--2026-12-04) | #167 | Decks using manure allocation | Feature runs for the first time; manure applied through pl_manure |
+| [.107](#6102107-odav--2026-12-04) | #167 `fix_pl_manure` | CENTURY (carbon = 2) with manu, dtbl manure or grazing | hs+meta+str receive the applied organic N once (was 1.5× at rtof 0.5); metabolic N no longer scaled by fcbn |
+| [.107](#6102107-odav--2026-12-04) | #166 `fix_pl_fert` | CENTURY with organic fertilizer.frt entries | No carbon added (was 10:1 C:N into hs/meta/str/lig/nonlig); organic N/P to slow humus only |
+| [.107](#6102107-odav--2026-12-04) | #166 `fix_pl_fert` | carbon = 0 with organic-P fertilizer | Active humus P no longer replaced by stable humus P at each application |
+| [.107](#6102107-odav--2026-12-04) | #167 `fix_pl_manure` | Decks using manure allocation | Feature runs for the first time; manure applied through pl_manure |
 | [.106](#6102106-odav--2026-09-29) | #161 (swat-model #254) | All CENTURY (cswat=2) | nut_orgnc2 finding #7: layer-1 percolating microbial C no longer deleted; soil C up (contributor: +0.73% Clayton 18 yr, +0.07% Ames) |
 | [.106](#6102106-odav--2026-09-29) | #161 (swat-model #254) | Decks with codes.bsn carbon = 1 (CENTURY at .101-.105) | Silently run with no residue decomposition, no N/P mineralization, uninitialized humus pools; must change to carbon = 2 |
 | [.106](#6102106-odav--2026-09-29) | #161 (swat-model #252) | Any deck simulating pesticides | parameters.bsn exp_sed=1.0 now read as temp_decay -> Q10 temperature-adjusted decay everywhere (aquifer at 0 C); new aquifer, root-uptake, harvest, filter, tillage pesticide logic; CENTURY tillage inflates pesticide mass (csmix never reset) |
@@ -286,7 +291,7 @@ unaffected however large the diff.
 |---|---|---|---|---|
 | [.107](#6102107-odav--2026-12-04) | Ames_sub1/plants.plt; Clayton/plants.plt (swat-model #293) | Ames_sub1, Clayton | Yes | 57 → 58 columns (class added); columns 28/50/52/53 reinterpreted: corn/soyb lmf_mat and rt_depco 0 (defaults 0.03, 0.2 apply), rsd_cov 0.34–0.53 → 0.75, bio_cov 0.05 → 0.1. Required: the .106 layout no longer loads |
 | [.107](#6102107-odav--2026-12-04) | Ames_sub1/exco.exc, exco_om.exc (swat-model #300) | Ames_sub1 | No | New example files, not referenced by file.cio |
-| [.107](#6102107-odav--2026-12-04) | Ames_sub1/manure_db.frt (#162) | Ames_sub1 | No (in practice) | 80 names lose a trailing underscore (np_, nw_, se_, sp_, sw_ regions); none used by the deck |
+| [.107](#6102107-odav--2026-12-04) | Ames_sub1/manure_db.frt (#162 `fix_manu_db`) | Ames_sub1 | No (in practice) | 80 names lose a trailing underscore (np_, nw_, se_, sp_, sw_ regions); none used by the deck |
 | [.106](#6102106-odav--2026-09-29) | IA-Clayton_Test_Case/* -> Clayton/* (49, rename); Ames_sub1/codes.bsn; Clayton/codes.bsn; Osu_1hru/lum.dtl | Ames_sub1, Clayton | Yes (codes.bsn) / no (lum.dtl comment, rename) | carbon 1 -> 2 in both carbon fixtures to stay on CENTURY under the new numbering; deck directory renamed with 48 of 49 files byte-identical; Osu_1hru lum.dtl typo in a header comment (read-inert) |
 | [.103](#6102103-odav--2026-08-31) | `Ames_sub1/soil_test.sol` (new) | Ames_sub1 | **Yes** | The fixture now supplies measured soil test data, so the reader restored by the same PR fires and `soils_test_adjust` overwrites `bd`, `cbn` and texture over the tested depths. Quantified in §4: basin soil C +2.9%, corn yield −0.06% |
 | [.101](#6102101-odav--2026-08-20) | 17 files across all three decks | all three | **Yes — format replacement** | `carb_coefs.cbn` deleted; `carbon.bsn` and `carbon_lyr.bsn` added for `Ames_sub1` and `IA-Clayton_Test_Case`; `codes.bsn`, `file.cio`, `parameters.bsn` and `print.prt` edited. `Osu_1hru` additionally gains `om_water.ini` and `plant.ini`, with `cal_parms.cal` and `wetland.wet` edited. Every deck's carbon inputs are re-expressed |
@@ -456,10 +461,10 @@ all three.
 
 ### [61.0.2.108-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.108-odav) — 2026-12-09
 
-**[PR #172](https://github.com/CSU-OWSI/swatplus/pull/172)** — *CI: release each build's zip from its own matrix job* ·
-**[PR #175](https://github.com/CSU-OWSI/swatplus/pull/175)** — *CI: re-enable Windows ifx, macOS runners macos-26 + macos-15-intel* ·
-**[PR #173](https://github.com/CSU-OWSI/swatplus/pull/173) / [#176](https://github.com/CSU-OWSI/swatplus/pull/176)** — *Honour dp_tot in soils.sol as the soil's root-restricting depth* ·
-**[PR #174](https://github.com/CSU-OWSI/swatplus/pull/174) / [#177](https://github.com/CSU-OWSI/swatplus/pull/177)** — *pl_waterup: SWAT2012 uptake compensation and 25%-of-AWC low-water reduction*
+**[PR #172](https://github.com/CSU-OWSI/swatplus/pull/172)** (`ci/release-per-build`) — *CI: release each build's zip from its own matrix job* ·
+**[PR #175](https://github.com/CSU-OWSI/swatplus/pull/175)** (`ci/macos15-win-ifx`) — *CI: re-enable Windows ifx, macOS runners macos-26 + macos-15-intel* ·
+**[PR #173](https://github.com/CSU-OWSI/swatplus/pull/173) / [#176](https://github.com/CSU-OWSI/swatplus/pull/176)** (`fix_soil_zmx`) — *Honour dp_tot in soils.sol as the soil's root-restricting depth* ·
+**[PR #174](https://github.com/CSU-OWSI/swatplus/pull/174) / [#177](https://github.com/CSU-OWSI/swatplus/pull/177)** (`fix_pl_waterup`) — *pl_waterup: SWAT2012 uptake compensation and 25%-of-AWC low-water reduction*
 
 **Executables** — six zips: linux gnu and ifx, windows gnu and ifx, mac x86_64 gnu and ifort.
 There is no mac arm64 build: the `macos-26` jobs again got no runner, and PR #175 added the
@@ -482,7 +487,7 @@ pull requests** that no PR in the release body names. Net tag diff: **59 source 
   impermeable-layer depth used by `swr_percmain` and `swr_drains`, so a shallower `dp_tot` moves
   that reference too. No change where `dp_tot` equals the profile bottom, which is the case
   for all three shipped fixtures; Mead and Riesel ran byte-identical. In CSU validation on the
-  Goodwater deck, with its restrictive layer entered, yield bias went from −39.6% to −4.2%.
+  Goodwater deck, with its restrictive layer entered, runoff bias went from −39.6% to −4.2%.
 - **Plant water uptake (PR #174/#177, `pl_waterup`).** Restores the SWAT2012 (`swu.f`) rules:
   a layer compensates `epco` times the demand the layers above *failed to supply* (the old
   form compensated for all demand above whatever was supplied, so `epco` had almost no effect
@@ -571,11 +576,11 @@ volume) reached `main` here too, but `res_initial` already had that change from 
 
 ### [61.0.2.107-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.107-odav) — 2026-12-04
 
-**[PR #162](https://github.com/CSU-OWSI/swatplus/pull/162) / [#163](https://github.com/CSU-OWSI/swatplus/pull/163)** — *Fixed manure_db names and removed unneeded document* ·
-**[PR #164](https://github.com/CSU-OWSI/swatplus/pull/164) / [#168](https://github.com/CSU-OWSI/swatplus/pull/168)** — *Correct the calculation of prf_swc in hru_cpool_stat* ·
-**[PR #165](https://github.com/CSU-OWSI/swatplus/pull/165) / [#169](https://github.com/CSU-OWSI/swatplus/pull/169)** — *check_inputs.py runs from anywhere* ·
-**[PR #166](https://github.com/CSU-OWSI/swatplus/pull/166) / [#170](https://github.com/CSU-OWSI/swatplus/pull/170)** — *fix_pl_fert calculation and assignments* ·
-**[PR #167](https://github.com/CSU-OWSI/swatplus/pull/167) / [#171](https://github.com/CSU-OWSI/swatplus/pull/171)** — *fix_pl_manure to handle manure through pl_manure instead of pl_fert*
+**[PR #162](https://github.com/CSU-OWSI/swatplus/pull/162) / [#163](https://github.com/CSU-OWSI/swatplus/pull/163)** (`fix_manu_db`) — *Fixed manure_db names and removed unneeded document* ·
+**[PR #164](https://github.com/CSU-OWSI/swatplus/pull/164) / [#168](https://github.com/CSU-OWSI/swatplus/pull/168)** (`fix_prf_swc`) — *Correct the calculation of prf_swc in hru_cpool_stat* ·
+**[PR #165](https://github.com/CSU-OWSI/swatplus/pull/165) / [#169](https://github.com/CSU-OWSI/swatplus/pull/169)** (`fix_check_inputs`) — *check_inputs.py runs from anywhere* ·
+**[PR #166](https://github.com/CSU-OWSI/swatplus/pull/166) / [#170](https://github.com/CSU-OWSI/swatplus/pull/170)** (`fix_pl_fert`) — *fix_pl_fert calculation and assignments* ·
+**[PR #167](https://github.com/CSU-OWSI/swatplus/pull/167) / [#171](https://github.com/CSU-OWSI/swatplus/pull/171)** (`fix_pl_manure`) — *fix_pl_manure to handle manure through pl_manure instead of pl_fert*
 
 **Executables** — none. The release workflow run for the tag
 ([47367081365](https://github.com/csu-owsi/swatplus/actions/runs/47367081365)) built
@@ -639,7 +644,7 @@ branch on csu-owsi (#162, #164–#167). Then an `odav` PR merged that branch int
 change **7 source files (+162 / −68)**, **1 `refdata/` file (±80)** and `test/check_inputs.py`, and
 delete the stray `sub_dict.txt` (599 lines) from the repository root.
 
-**[PR #166](https://github.com/CSU-OWSI/swatplus/pull/166) → [PR #170](https://github.com/CSU-OWSI/swatplus/pull/170)** — *fix_pl_fert calculation and assignments*
+**[PR #166](https://github.com/CSU-OWSI/swatplus/pull/166) → [PR #170](https://github.com/CSU-OWSI/swatplus/pull/170)** (`fix_pl_fert`) — *fix_pl_fert calculation and assignments*
 
 `pl_fert` (the `fert` operation, the decision-table fertilizer action and continuous fertilization) changes in two ways.
 
@@ -672,7 +677,7 @@ any `fertilizer.frt` entry that has `forgn > 0` and nutrient fractions summing t
 says to move it to `manure_om.frt` and apply it with `manu`. A pure synthetic fertilizer sums
 to 1.0, and a mineral blend has `forgn = 0`, so neither warns.
 
-**[PR #167](https://github.com/CSU-OWSI/swatplus/pull/167) → [PR #171](https://github.com/CSU-OWSI/swatplus/pull/171)** — *fix_pl_manure to handle manure through pl_manure instead of pl_fert*
+**[PR #167](https://github.com/CSU-OWSI/swatplus/pull/167) → [PR #171](https://github.com/CSU-OWSI/swatplus/pull/171)** (`fix_pl_manure`) — *fix_pl_manure to handle manure through pl_manure instead of pl_fert*
 
 Three commits, all dated 2026-09-22.
 
@@ -705,14 +710,14 @@ Three commits, all dated 2026-09-22.
   takes `min(demand, storage)`, and accumulates `withdr` across demands. No shipped deck has a
   `manure_allo.mnu`, so only decks using manure allocation are affected.
 
-**[PR #164](https://github.com/CSU-OWSI/swatplus/pull/164) → [PR #168](https://github.com/CSU-OWSI/swatplus/pull/168)** — *Correct the calculation of prf_swc in hru_cpool_stat*
+**[PR #164](https://github.com/CSU-OWSI/swatplus/pull/164) → [PR #168](https://github.com/CSU-OWSI/swatplus/pull/168)** (`fix_prf_swc`) — *Correct the calculation of prf_swc in hru_cpool_stat*
 
 Output only. The profile row (`soil_lyr = −1`) of `hru_cpool_stat.txt`/`.csv` summed each
 layer's `tot_sw` (mm/mm) and divided by profile depth (mm), so `prf_swc` came out near 10⁻³.
 It is now thickness-weighted, giving the depth-averaged volumetric water content (wilting
 point included).
 
-**[PR #162](https://github.com/CSU-OWSI/swatplus/pull/162) → [PR #163](https://github.com/CSU-OWSI/swatplus/pull/163)** — *Fixed manure_db names and removed unneeded document*
+**[PR #162](https://github.com/CSU-OWSI/swatplus/pull/162) → [PR #163](https://github.com/CSU-OWSI/swatplus/pull/163)** (`fix_manu_db`) — *Fixed manure_db names and removed unneeded document*
 
 `refdata/Ames_sub1/manure_db.frt`: 80 rows, the 16 entries each of regions `np`, `nw`, `se`,
 `sp` and `sw`, had a trailing underscore in their name (`np_bf_lq_`), so a `manu` operation or
@@ -720,7 +725,7 @@ grazing record naming `np_bf_lq` matched nothing. Data only. Ames_sub1 grazes wi
 `dairy_fr`/`beef_fr` and uses none of the renamed entries, so its output does not move. The "unneeded document" is `sub_dict.txt`,
 a Python-dict listing of subroutine file names in the repository root.
 
-**[PR #165](https://github.com/CSU-OWSI/swatplus/pull/165) → [PR #169](https://github.com/CSU-OWSI/swatplus/pull/169)** — *check_inputs.py can run from anywhere*
+**[PR #165](https://github.com/CSU-OWSI/swatplus/pull/165) → [PR #169](https://github.com/CSU-OWSI/swatplus/pull/169)** (`fix_check_inputs`) — *check_inputs.py can run from anywhere*
 
 Tooling only. `test/check_inputs.py --repo` now defaults to the repository the script lives in
 instead of the current directory.
@@ -1030,16 +1035,16 @@ senescence, the static-carbon residue decay override (`carbon = 0`) and canopy i
 
 | Defect (introduced) | Status at `.107` |
 |---|---|
-| `pl_manure` `meta_n` unit error; `hs`+`meta`+`str` get 1.5× organic N (`.87`) | **Fixed**, PR #167 |
-| `pl_fert` `hact%p` overwritten from `hsta%p`, `carbon = 0` (before `.60`) | **Fixed**, PR #166 |
-| `pl_fert` invented carbon (10:1 C:N) for organic fertilizer, `carbon = 2` | **Removed**, PR #166 |
-| Manure allocation: `src(0)` read, single source, January production (before `.60`) | **Fixed**, PR #167 |
+| `pl_manure` `meta_n` unit error; `hs`+`meta`+`str` get 1.5× organic N (`.87`) | **Fixed**, PR #167 `fix_pl_manure` |
+| `pl_fert` `hact%p` overwritten from `hsta%p`, `carbon = 0` (before `.60`) | **Fixed**, PR #166 `fix_pl_fert` |
+| `pl_fert` invented carbon (10:1 C:N) for organic fertilizer, `carbon = 2` | **Removed**, PR #166 `fix_pl_fert` |
+| Manure allocation: `src(0)` read, single source, January production (before `.60`) | **Fixed**, PR #167 `fix_pl_manure` |
 | Southern-hemisphere `irr_yr` never reset (`.100` note) | **Fixed**, `d40ccc4` + swat-model #384 |
 | Zero-depth tillage leaves `mix_org` allocated; next tillage aborts (`.106`) | **Fixed**, swat-model #326 |
 | `wq_k2m`/`wq_semianalyt` guards missing from swat-model `dev` (`.106`) | **Fixed upstream**, swat-model #380. Already present in the `.106` binaries |
 | `mgt_newtillmix_cswat1` never resets `csmix%pest`; tilled pesticide mass grows (`.106`) | Still present (file unchanged) |
 | `mgt_newtillmix_cswat0` `npmx` never set; pesticides not mixed (`.106`) | Still present |
-| `pl_manure` indexes `manure_om` by `manure_db` row for `manu`, decision-table `manure` and grazing (`.84`) | Still present. Manure allocation now uses the `iorg_min` crosswalk (PR #167) |
+| `pl_manure` indexes `manure_om` by `manure_db` row for `manu`, decision-table `manure` and grazing (`.84`) | Still present. Manure allocation now uses the `iorg_min` crosswalk (PR #167 `fix_pl_manure`) |
 | `salt_fert`/`cs_fert` commented out for `fert` operations (`.84`) | Still present |
 | Boundary-layer biomix uses the layer above's temperature (`.83`) | Still present (`mgt_biomix` unchanged) |
 | `frac_mixed` inverted in the tillage boundary layer (`.84`) | Still present (`mgt_tillfactor` unchanged) |

@@ -146,12 +146,12 @@ each row is that document's; this file adds IDs, a kind, links to
 | OC-119 | .107 | swat-model #297 | fix | Decks with reservoirs or wetlands | Sediment released when storage is at or below nsed | KD-075 | — |
 | OC-120 | .107 | swat-model #316, #320, #354, #315 | fix | Tile drains below the profile; decision-table tile_install, manure and tillage actions | Lost tile water stops; installed tiles drain; dtbl manure applies nutrients; dtbl `tillage` mixes | KD-082, KD-081, KD-079, KD-080 | — |
 | OC-121 | .107 | swat-model #302, #303, #304, #306, #330, #338, #351, #295 | fix | Channel temperature, gwflow calibration, pesticide sets, pathogens, decks without om_water.ini sets, channel algae | Out-of-bounds reads and silently skipped inputs fixed (see §4 .107, part 4) | KD-078, KD-083, KD-085, KD-084, KD-086, KD-087 | — |
-| OC-122 | .107 | #167 | fix | CENTURY (carbon = 2) with manu, dtbl manure or grazing | hs+meta+str receive the applied organic N once (was 1.5× at rtof 0.5); metabolic N no longer scaled by fcbn | KD-048 | — |
-| OC-123 | .107 | #166 | fix | CENTURY with organic fertilizer.frt entries | No carbon added (was 10:1 C:N into hs/meta/str/lig/nonlig); organic N/P to slow humus only | KD-045 | — |
-| OC-124 | .107 | #166 | fix | carbon = 0 with organic-P fertilizer | Active humus P no longer replaced by stable humus P at each application | KD-002 | — |
-| OC-125 | .107 | #167 | fix | Decks using manure allocation | Feature runs for the first time; manure applied through pl_manure | KD-003 | — |
-| OC-126 | .108 | #173/#176 | fix | HRUs with soils.sol dp_tot above the profile bottom | Roots stop at min(rt_dp_max, dp_tot); on tiled HRUs dp_tot is also the impermeable-layer depth. No change where dp_tot = profile bottom (all fixtures) | KD-090 | Goodwater yield bias −39.6% → −4.2% (CSU validation) |
-| OC-127 | .108 | #174/#177 | fix | All decks with plants | SWAT2012 uptake compensation (epco × unsupplied demand) and exp(5·(4·st/fc − 1)) reduction below 25% of available water | KD-091 | PR test deck: transpiration −28 mm/yr, soil evaporation +26 mm/yr, corn −5%, soybean −10% |
+| OC-122 | .107 | #167 `fix_pl_manure` | fix | CENTURY (carbon = 2) with manu, dtbl manure or grazing | hs+meta+str receive the applied organic N once (was 1.5× at rtof 0.5); metabolic N no longer scaled by fcbn | KD-048 | — |
+| OC-123 | .107 | #166 `fix_pl_fert` | fix | CENTURY with organic fertilizer.frt entries | No carbon added (was 10:1 C:N into hs/meta/str/lig/nonlig); organic N/P to slow humus only | KD-045 | — |
+| OC-124 | .107 | #166 `fix_pl_fert` | fix | carbon = 0 with organic-P fertilizer | Active humus P no longer replaced by stable humus P at each application | KD-002 | — |
+| OC-125 | .107 | #167 `fix_pl_manure` | fix | Decks using manure allocation | Feature runs for the first time; manure applied through pl_manure | KD-003 | — |
+| OC-126 | .108 | #173/#176 `fix_soil_zmx` | fix | HRUs with soils.sol dp_tot above the profile bottom | Roots stop at min(rt_dp_max, dp_tot); on tiled HRUs dp_tot is also the impermeable-layer depth. No change where dp_tot = profile bottom (all fixtures) | KD-090 | Goodwater runoff bias −39.6% → −4.2% (CSU validation) |
+| OC-127 | .108 | #174/#177 `fix_pl_waterup` | fix | All decks with plants | SWAT2012 uptake compensation (epco × unsupplied demand) and exp(5·(4·st/fc − 1)) reduction below 25% of available water | KD-091 | PR test deck: transpiration −28 mm/yr, soil evaporation +26 mm/yr, corn −5%, soybean −10% |
 | OC-128 | .108 | swat-model #389 (#364) | change | gwflow with heat transport | Channel temperature from gwflow heat mixing; used by ch_watqual4 and sd_channel_control3. Other decks keep 5 + 0.75·tave | — | — |
 | OC-129 | .108 | swat-model #389 | fix | gwflow decks | gwflow output rows made consistent; solute zeroing index; grid solute totals allocated | KD-099 | — |
 | OC-130 | .108 | swat-model #395, #396 | fix | Aquifer numbers ≠ aquifer.aqu record numbers | Initial water table, pesticide and pathogen from the aquifer's own record | KD-092, KD-093 | — |
@@ -193,7 +193,7 @@ not move, however large the diff.
 | RD-024 | .106 | IA-Clayton_Test_Case/* -> Clayton/* (49, rename); Ames_sub1/codes.bsn; Clayton/codes.bsn; Osu_1hru/lum.dtl | Ames_sub1, Clayton | Yes (codes.bsn) / no (lum.dtl comment, rename) | carbon 1 -> 2 in both carbon fixtures to stay on CENTURY under the new numbering; deck directory renamed with 48 of 49 files byte-identical; Osu_1hru lum.dtl typo in a header comment (read-inert) |
 | RD-025 | .107 | Ames_sub1/plants.plt; Clayton/plants.plt (swat-model #293) | Ames_sub1, Clayton | Yes | 57 → 58 columns (class added); columns 28/50/52/53 reinterpreted: corn/soyb lmf_mat and rt_depco 0 (defaults 0.03, 0.2 apply), rsd_cov 0.34–0.53 → 0.75, bio_cov 0.05 → 0.1. Required: the .106 layout no longer loads |
 | RD-026 | .107 | Ames_sub1/exco.exc, exco_om.exc (swat-model #300) | Ames_sub1 | No | New example files, not referenced by file.cio |
-| RD-027 | .107 | Ames_sub1/manure_db.frt (#162) | Ames_sub1 | No (in practice) | 80 names lose a trailing underscore (np_, nw_, se_, sp_, sw_ regions); none used by the deck |
+| RD-027 | .107 | Ames_sub1/manure_db.frt (#162 `fix_manu_db`) | Ames_sub1 | No (in practice) | 80 names lose a trailing underscore (np_, nw_, se_, sp_, sw_ regions); none used by the deck |
 
 > **Fixture retunes hidden in small diffs.** Six releases change `Ames_sub1`'s model inputs in
 > ways no PR title mentions: `.61` (`tn −0.5` in `carb_coefs.cbn`, one tenth of the code default,
