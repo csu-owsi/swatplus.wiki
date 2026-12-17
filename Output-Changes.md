@@ -1,9 +1,9 @@
 # Output changes — CSU-OWSI/swatplus
 
 Ledger of every change, by release, that moves model output: from source code (part A) or
-from the shipped reference decks (part B). **As of `61.0.2.109-odav` (`d0ecbb5`, 2026-12-11).**
+from the shipped reference decks (part B). **As of `61.0.2.111-odav` (`574878c`, 2026-12-17).**
 
-Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04; `.108` rows added 2026-12-10; `.109` rows 2026-12-11). The text of
+Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04; `.108` rows added 2026-12-10; `.109` rows 2026-12-11; `.110` rows 2026-12-14; `.111` rows 2026-12-17). The text of
 each row is that document's; this file adds IDs, a kind, links to
 [`known_defects.md`](Known-Defects) and a measurement column.
 
@@ -16,7 +16,8 @@ each row is that document's; this file adds IDs, a kind, links to
   that stops old decks or silently changes their meaning). Combine with "+".
 - **Defects** lists the [`known_defects.md`](Known-Defects) IDs a row introduces or fixes.
 - **Measured** says where a size of effect comes from: "PR body" (the PR author's test),
-  "run" (a comparison run of consecutive tags, with deck and variable), or "—" (not measured).
+  "run" (a comparison run of consecutive tags, or of a commit between them, with deck and
+  variable), or "—" (not measured).
   OC-135 (`.109`) is the first row measured by a comparison run; earlier rows were not.
 - Release numbers use the `carbon` numbering live at that release (`.79`–`.105`: CENTURY is
   `cswat = 1`; `.106` on: `cswat = 2`).
@@ -160,6 +161,13 @@ each row is that document's; this file adds IDs, a kind, links to
 | OC-133 | .108 | swat-model #348, #355 | fix | Pathogen decks | Each pathogen's own parameters; surface store no longer emptied daily; sediment term ≥ 0 | KD-097 | — |
 | OC-134 | .108 | swat-model #307, #333, #332, #347, #357 | fix | Pesticide and pathogen output | Yearly accumulators reset; flux columns filled; stocks over all plants; headers separated. Output files only | KD-098 | — |
 | OC-135 | .109 | #183 `fix_days_mat` | fix | Plants with a negative days_mat in plants.plt | phumat = −days_mat (was left at 0): such plants develop and yield; pl_partition divide-by-zero removed | KD-100 | run: .108 vs .109, Release. refdata Ames_sub1/Clayton/Osu_1hru, Mead US-Ne1/2/3 and Riesel identical (line 1 skipped); Goodwater Field 1 wheat 0 → 0.35 t/ha, eplant 288 → 331 mm/yr, runoff bias −4.1% → −6.4% |
+| OC-136 | .110 | #184 `fix_leaf_gro_stress` | fix | All decks with growing plants | Daily LAI growth reduced by Sqrt of the most limiting stress (water, temperature, N, P, aeration, salt), as SWAT2012, not water stress alone | KD-101 | run: .109 vs b33e608 (.109 + #184), Release. Ames_sub1 corn 14.35 → 14.26 t/ha; Clayton corn 13.43 → 13.28, soybean 3.50 → 3.33; Osu_1hru rice 4.10 → 0.77 kg/ha, plant transpiration 491 → 168 mm/yr (plants on defaults, KD-103) |
+| OC-137 | .110 | #185, #186 `fix_aeration_root_zone` | fix | Decks with wet layers in or below the root zone | Aeration stress from the root-weighted saturation (0–1) of each rooted layer, not whole-profile water above field capacity | KD-102 | run: b33e608 vs .110, Release. Ames_sub1 unchanged; Clayton corn 13.28 → 13.09 t/ha, soybean 3.33 → 3.46; Osu_1hru ~unchanged. With OC-136 (.109 → .110): Mead US-Ne1/2/3 and Riesel soil-water RMSE and runoff within .0002 and 0.1 mm; Goodwater Field 1 wheat 0.35 → 1.42, corn 4.08 → 4.56, soybean 1.46 → 1.97 t/ha, aeration-stress days 49 → 3 |
+| OC-138 | .111 | #189/#190 `fix_pl_fert` | fix + change | Decks whose fertilizer.frt rows have org_n or org_p > 0 | org_n is urea-type N: to ammonium the day applied for every carbon value, no rtof; carbon = 2 adds its carbon (C:N 0.43) to soil CO₂ (hsc_d%rsp_c). org_p to hsta%p (carbon = 0) or tot%p (carbon = 2). Ends the 1.5× organic N and P under carbon = 2. Warnings for org_n > 0.466 and any org_p | KD-107 fixed; KD-108 introduced | run: .110 vs .111, Release. Ames_sub1, Clayton, Mead US-Ne1/2/3, Riesel and Goodwater identical (none applies such a row) |
+| OC-139 | .111 | #190 `fix_pl_fert` | fix | Ponded HRUs, wetlands, paddies fertilized under carbon ≠ 2 | pl_fert_wet adds fertilizer to ponded water for every carbon value (was carbon = 2 only) | KD-035 | — |
+| OC-140 | .111 | #192 `fix_pl_manure` | fix | Decks using manure allocation | No out-of-bounds dtbl read or mgt_out crash; storage kept between days (stor_init, stor_max), tons/kg/ha consistent, const2 counted, end-of-period storage in monthly/yearly output | KD-106 | run: Clayton test deck, 10 t/ha on 1–3 April then 5.63 t/ha |
+| OC-141 | .111 | swat-model #387 | break + fix | Every deck (plants.plt format); Osu_1hru | One 58-column plants.plt layout for every carbon value (NAM 55-column still read); a line that does not read stops the run instead of running on defaults | KD-103 | run: .110 vs .111 (code and deck together). Osu_1hru rice 0.79 → 1,826 kg/ha a year, plant transpiration 167 → 380 mm/yr, soil evaporation 291 → 197, water yield 640 → 560 mm |
+| OC-142 | .111 | swat-model #368, #370 | fix | Decks printing channel sediment budgets | ob_days labelled in ch_sedbud/chanbud_order headers; basin_sedbud only with channels (no stray fort.3152–3155). Output files only | KD-072 | — |
 
 ## B. Reference-data changes
 
@@ -195,6 +203,9 @@ not move, however large the diff.
 | RD-025 | .107 | Ames_sub1/plants.plt; Clayton/plants.plt (swat-model #293) | Ames_sub1, Clayton | Yes | 57 → 58 columns (class added); columns 28/50/52/53 reinterpreted: corn/soyb lmf_mat and rt_depco 0 (defaults 0.03, 0.2 apply), rsd_cov 0.34–0.53 → 0.75, bio_cov 0.05 → 0.1. Required: the .106 layout no longer loads |
 | RD-026 | .107 | Ames_sub1/exco.exc, exco_om.exc (swat-model #300) | Ames_sub1 | No | New example files, not referenced by file.cio |
 | RD-027 | .107 | Ames_sub1/manure_db.frt (#162 `fix_manu_db`) | Ames_sub1 | No (in practice) | 80 names lose a trailing underscore (np_, nw_, se_, sp_, sw_ regions); none used by the deck |
+| RD-028 | .111 | Ames_sub1/fertilizer.frt; Clayton/fertilizer.frt (#189/#190 `fix_pl_fert`) | Ames_sub1, Clayton | No (in practice) | Manures removed; urea and 46_00_00 as org_n 0.46 (were min_n); uan_28/30/32 added (Ames); 10_10_10 min_p 0.44 → 0.044; Clayton or_n/or_p removed. Ames fert lines name null (KD-074); Clayton applies only mi_n/mi_p |
+| RD-029 | .111 | Ames_sub1/management.sch (#189/#190) | Ames_sub1 | No | 8_46_00 → 18_46_00 in mgt_05, which no land use runs; the name is in the application-method column (KD-074) |
+| RD-030 | .111 | Osu_1hru/plants.plt (swat-model #387) | Osu_1hru | Yes | 58-column layout, whole-number days_mat; columns 50/52/53 to plant_db defaults, lignin 0.12, class none. Plants load for the first time (KD-103); see OC-141 |
 
 > **Fixture retunes hidden in small diffs.** Six releases change `Ames_sub1`'s model inputs in
 > ways no PR title mentions: `.61` (`tn −0.5` in `carb_coefs.cbn`, one tenth of the code default,

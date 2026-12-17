@@ -1,16 +1,16 @@
 # CSU-OWSI/swatplus (formerly odav/swatplus) — Source and Reference-Data Changes by Release
 
-**Releases 61.0.2.60-odav through 61.0.2.109-odav**
+**Releases 61.0.2.60-odav through 61.0.2.111-odav**
 
 | | |
 |---|---|
 | Repository | `github.com/CSU-OWSI/swatplus` (moved from `github.com/odav/swatplus`; tags keep the `-odav` suffix) |
-| Range | `61.0.2.60-odav` (2025-10-14) … `61.0.2.109-odav` (2026-12-11) |
-| Releases covered | 52 (`.60`, the `.60.1`/`.60.2` hotfixes, `.61`–`.109`) |
-| Pull requests | 102 CSU-OWSI PRs (#75–#159, #161–#177 and #183; #91, #160 and #178–#182 never reached `main`), plus 115 swat-model/swatplus PRs that reached `main` through syncs (59 to `.106`, 37 in `.107`, 19 in `.108`, none in `.109`), and four direct swat-model `dev` commits in `.107` |
+| Range | `61.0.2.60-odav` (2025-10-14) … `61.0.2.111-odav` (2026-12-17) |
+| Releases covered | 54 (`.60`, the `.60.1`/`.60.2` hotfixes, `.61`–`.111`) |
+| Pull requests | 109 CSU-OWSI PRs (#75–#159, #161–#177, #183–#186, #188–#190 and #192; #91, #160, #178–#182, #187 and #191 never reached `main`), plus 121 swat-model/swatplus PRs that reached `main` through syncs (59 to `.106`, 37 in `.107`, 19 in `.108`, none in `.109` or `.110`, 6 in `.111`), and four direct swat-model `dev` commits in `.107` |
 | History | `main` was rebuilt on swat-model `dev` before `.107` (swat-model PR #380). Tags `.60`–`.106` are unchanged, but `.91`–`.106` are no longer ancestors of `main`. See §4 `.107` |
 | Scope | `src/` and `refdata/` (named `data/` before `.61`) only |
-| Compiled | 2026-12-11 (`.109` section; `.108` compiled 2026-12-10; `.60`–`.107` compiled 2026-12-04; `.60`–`.106` compiled 2026-10-05; `.90`–`.105` first compiled 2026-09-04) |
+| Compiled | 2026-12-17 (`.111` section; `.110` compiled 2026-12-14; `.109` compiled 2026-12-11; `.108` compiled 2026-12-10; `.60`–`.107` compiled 2026-12-04; `.60`–`.106` compiled 2026-10-05; `.90`–`.105` first compiled 2026-09-04) |
 
 **Two numbering spaces.** "PR #n" with no qualifier is a CSU-OWSI (ex-odav) pull request.
 Pull requests from `github.com/swat-model/swatplus` are always written "swat-model PR #n" or
@@ -30,7 +30,7 @@ was live at that release. The `codes.bsn` key is `carbon`; the code variable is 
 | `.60`–`.69` | static | C-FARM partial stub (fertilizer, manure, grazing, burn blocks; no decomposition) | CENTURY (original port) | — |
 | `.70`–`.78` | static | C-FARM stub | CENTURY (original port) | **CSU CENTURY** (new at `.70`) |
 | `.79`–`.105` | static | **CSU CENTURY** (was 3) | silently no carbon model | silently no carbon model |
-| `.106`–`.109` | static | C-FARM, reserved, silently no carbon model | **CENTURY** (swat-model/dev numbering) | — |
+| `.106`–`.111` | static | C-FARM, reserved, silently no carbon model | **CENTURY** (swat-model/dev numbering) | — |
 
 A deck that does not change `carbon` across `.79` or `.106` still runs to completion, with no
 error message, but without the carbon model it was written for. See §3.A.
@@ -44,6 +44,8 @@ edition of this document. §4 `.107`, part 6, gives the status of each of those 
 
 | Release | Date | PRs | src files | src ±| refdata files | refdata ± | Moves output | Headline |
 |---|---|---|---|---|---|---|---|---|
+| **[.111](#6102111-odav--2026-12-17)** | 2026-12-17 | #188–#192 | 15 | +477 / −574 | 4 | +276 / −414 | Code + data | **`fertilizer.frt` `org_n` is urea-type N (no organic N/P double count); manure allocation works; `plants.plt` one 58-column layout, Osu_1hru plants load for the first time** |
+| **[.110](#6102110-odav--2026-12-14)** | 2026-12-14 | #184–#186 | 2 | +35 / −5 | 0 | — | Code | **Leaf-area growth limited by the most limiting stress, not water alone; aeration stress from the root zone, layer by layer** |
 | **[.109](#6102109-odav--2026-12-11)** | 2026-12-11 | #183 | 1 | +2 / −2 | 0 | — | Code | **Negative `days_mat` (heat units to maturity) honoured: such plants now grow; `pl_partition` divide-by-zero removed** |
 | **[.108](#6102108-odav--2026-12-09)** | 2026-12-09 | #172–#177 | 59 | +1833 / −1341 | 0 | — | Code | **Root depth from `soils.sol dp_tot`; SWAT2012 water-uptake rules; gwflow heat transport; pesticide and pathogen indexing and output fixes** |
 | **[.107](#6102107-odav--2026-12-04)** | 2026-12-04 | #162–#171 | 97 | +1997 / −919 | 5 | +343 / −335 | Code + data | **History rebuilt on swat-model dev; new C factor and plant partitioning (with defects); `plants.plt` 58-column layout; CENTURY manure N conserved** |
@@ -125,8 +127,8 @@ own decks are untouched by these. §2.2.
 
 The distinction matters when a fixture comparison comes out different and you need to know
 whether the model changed or the deck did. It also matters in the other direction: a
-`refdata/` line count says nothing about whether anything in it is read. Of the 25
-releases in this range that touch `refdata/`, 15 change an input the model actually
+`refdata/` line count says nothing about whether anything in it is read. Of the 26
+releases in this range that touch `refdata/`, 16 change an input the model actually
 consumes.
 
 ### 2.1 Source changes that move output
@@ -136,6 +138,13 @@ consumes.
 
 | Release | PR | Affected datasets | Effect |
 |---|---|---|---|
+| [.111](#6102111-odav--2026-12-17) | #189/#190 `fix_pl_fert` | Decks whose `fertilizer.frt` rows have `org_n` or `org_p` > 0 | `org_n` is urea-type N: to ammonium on the day applied for every `carbon`, no `rtof`; under `carbon = 2` its carbon (C:N 0.43) to soil CO₂. `org_p` to stable humus P (`carbon = 0`) or `tot%p` (`carbon = 2`). Removes the `.107` 1.5× organic N and P under `carbon = 2` (KD-107). Warnings for `org_n` > 0.466 and any `org_p`. Shipped decks and CSU validation decks unchanged (none applies such a row) (comparison run) |
+| [.111](#6102111-odav--2026-12-17) | #190 `fix_pl_fert` | Ponded HRUs, wetlands and paddies fertilized under `carbon ≠ 2` | `pl_fert_wet` adds fertilizer to ponded water for every `carbon` (was `carbon = 2` only, KD-035) |
+| [.111](#6102111-odav--2026-12-17) | #192 `fix_pl_manure` | Decks using manure allocation (`manure_allo.mnu`) | Decision-table demand no longer reads out of bounds or crashes on `mgt_out`; storage kept between days (`stor_init`, `stor_max` used), tons and kg/ha consistent, `const2` counts applications; end-of-period storage in monthly/yearly output (KD-106) |
+| [.111](#6102111-odav--2026-12-17) | swat-model #387 | Every deck (input format); Osu_1hru | `plants.plt` in one 58-column layout for every `carbon`; a line that does not read stops the run. Osu_1hru plants load for the first time (KD-103): rice 0.79 → 1,826 kg/ha a year, plant transpiration 167 → 380 mm/yr, water yield 640 → 560 mm (comparison run, code and deck together) |
+| [.111](#6102111-odav--2026-12-17) | swat-model #368, #370 | Decks printing channel sediment budgets | `ob_days` labelled in `ch_sedbud`/`chanbud_order` headers (KD-072); basin sediment budget only with channels (no stray `fort.3152`–`3155`). Output files only |
+| [.110](#6102110-odav--2026-12-14) | #184 `fix_leaf_gro_stress` | All decks with growing plants | Daily LAI growth is reduced by Sqrt of the most limiting stress (water, temperature, N, P, aeration, salt), as in SWAT2012, not water stress alone. Shipped decks: corn −0.6% (Ames_sub1) to −1.1% (Clayton); Osu_1hru rice 4.10 → 0.77 kg/ha (its plants run on defaults, KD-103) (comparison run) |
+| [.110](#6102110-odav--2026-12-14) | #185, #186 `fix_aeration_root_zone` | Decks where part of the profile is wet and part is not | Aeration stress from the root-weighted saturation of each rooted layer (0–1), not whole-profile water above field capacity; water below the roots and dry layers no longer count. Clayton corn −1.5%, soybean +4%; Goodwater wheat (with #184) 0.35 → 1.42 t/ha, aeration-stress days 49 → 3; Mead and Riesel nearly unchanged (comparison run) |
 | [.109](#6102109-odav--2026-12-11) | #183 `fix_days_mat` | Plants with a negative days_mat (heat units to maturity) in plants.plt | phumat is now −days_mat (was left at 0), so these plants develop and yield; removes the pl_partition divide-by-zero (Debug SIGFPE, Release NaN). Goodwater winter wheat 0 → 0.35 t/ha; shipped decks, Mead and Riesel unchanged (comparison run) |
 | [.108](#6102108-odav--2026-12-09) | #176 (#173) `fix_soil_zmx` | HRUs whose soils.sol dp_tot is above the profile bottom (0 < dp_tot < bottom) | dp_tot is now kept as soil%zmx (was overwritten with the profile bottom), so roots stop at min(rt_dp_max, dp_tot); on tiled HRUs it also becomes the impermeable-layer depth for the shallow water table and tile flow. No change where dp_tot equals the bottom (Ames_sub1, Clayton) |
 | [.108](#6102108-odav--2026-12-09) | #177 (#174) `fix_pl_waterup` | All decks with plants | pl_waterup: each layer compensates epco times the demand the layers above failed to supply (was all unsupplied demand; layer-2 full compensation removed), and uptake from a layer below 25% of its available water is reduced by exp(5·(4·st/fc − 1)). Less transpiration, more soil evaporation, lower yields under water stress |
@@ -285,12 +294,15 @@ daily rate.
 
 ### 2.2 Reference-data changes
 
-Twenty-five releases touch `refdata/` (or `data/`). The column that matters is **Input?** —
+Twenty-six releases touch `refdata/` (or `data/`). The column that matters is **Input?** —
 whether the model actually reads what changed. Where it is *no*, the fixture's output is
 unaffected however large the diff.
 
 | Release | Files | Deck(s) | Input? | What it does |
 |---|---|---|---|---|
+| [.111](#6102111-odav--2026-12-17) | Ames_sub1/fertilizer.frt; Clayton/fertilizer.frt (#189/#190 `fix_pl_fert`) | Ames_sub1, Clayton | No (in practice) | Manures removed (fertilizer.frt is mineral fertilizer only); `urea`, `46_00_00` as `org_n` 0.46 (were `min_n`); `uan_28`/`uan_30`/`uan_32` added (Ames); `10_10_10` `min_p` 0.44 → 0.044; Clayton `or_n`/`or_p` removed. Ames `fert` lines name `null` (KD-074) and Clayton applies only `mi_n`/`mi_p`, so no output moves |
+| [.111](#6102111-odav--2026-12-17) | Ames_sub1/management.sch (#189/#190) | Ames_sub1 | No | `8_46_00` → `18_46_00` in schedule `mgt_05`, which no land use runs; the name sits in the application-method column (KD-074) |
+| [.111](#6102111-odav--2026-12-17) | Osu_1hru/plants.plt (swat-model #387) | Osu_1hru | **Yes** | Rewritten in the 58-column layout with whole-number `days_mat`; columns 50/52/53 set to the `plant_db` defaults (rt_depco 0.2, rsd_cov 0.75, bio_cov 0.2), lignin 0.12, class `none`. Required by the new reader, and the plants load for the first time (KD-103) |
 | [.107](#6102107-odav--2026-12-04) | Ames_sub1/plants.plt; Clayton/plants.plt (swat-model #293) | Ames_sub1, Clayton | Yes | 57 → 58 columns (class added); columns 28/50/52/53 reinterpreted: corn/soyb lmf_mat and rt_depco 0 (defaults 0.03, 0.2 apply), rsd_cov 0.34–0.53 → 0.75, bio_cov 0.05 → 0.1. Required: the .106 layout no longer loads |
 | [.107](#6102107-odav--2026-12-04) | Ames_sub1/exco.exc, exco_om.exc (swat-model #300) | Ames_sub1 | No | New example files, not referenced by file.cio |
 | [.107](#6102107-odav--2026-12-04) | Ames_sub1/manure_db.frt (#162 `fix_manu_db`) | Ames_sub1 | No (in practice) | 80 names lose a trailing underscore (np_, nw_, se_, sp_, sw_ regions); none used by the deck |
@@ -460,6 +472,221 @@ all three.
 ---
 
 ## 4. Release-by-release detail
+
+### [61.0.2.111-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.111-odav) — 2026-12-17
+
+**[PR #188](https://github.com/CSU-OWSI/swatplus/pull/188)** (`merge_dev_main`) — *Merge updates to swat-model dev into main* ·
+**[PR #189](https://github.com/CSU-OWSI/swatplus/pull/189) / [#190](https://github.com/CSU-OWSI/swatplus/pull/190)** (`fix_pl_fert`, through the helper `fix_pl_fert_main`) — *pl_fert: org_n is urea-type N; fertilize ponded water for every `carbon`* ·
+**[PR #192](https://github.com/CSU-OWSI/swatplus/pull/192)** (`fix_pl_manure`) — *mallo_control: fix the remaining manure-allocation defects (#403 review)*
+
+**Executables** — six zips: linux gnu and ifx, windows gnu and ifx, mac x86_64 gnu and ifort.
+There is no mac arm64 build this time.
+
+`.111` descends from `.110` (`main` at `574878c`). Net tag diff: **15 source files, +477 / −574;
+4 `refdata/` files, +276 / −414** (plus `CMakeLists.txt` and `test/check_inputs.py`, outside this
+document's scope). PR #188 brought swat-model `dev` up to `5d5a7a5` (2026-12-14) with six swat-model pull
+requests (part 2). The two fix branches were also sent to swat-model `dev` as
+[#402](https://github.com/swat-model/swatplus/pull/402) (`fix_pl_fert`) and
+[#403](https://github.com/swat-model/swatplus/pull/403) (`fix_pl_manure`); both changes here
+answer their reviews, and both were still open there at this release. PR #189 is shown merged
+only because #190, which held the same commits on a helper branch, merged them: GitHub saw false
+conflicts in #189 (two merge bases). PRs #187 (an earlier `dev` → `main` attempt) and #191
+(`fix_mallo`, whose fixes moved into #192) were closed without merging.
+
+#### 1. CSU changes
+
+- **`fertilizer.frt` is for mineral fertilizer; `org_n` is urea-type N (PRs #189/#190,
+  `pl_fert`, `fert_parm_read`).** Through `.110`, `pl_fert` treated `org_n` and `org_p` as
+  organic matter. Under `carbon = 2` it added the full amount to the slow humus pool `hs` and,
+  in the same loop, the `rtof` share to `tot`, so the soil received 1.5× the organic N and P
+  applied at the default `rtof` 0.5, and `hs` P is never mineralized (KD-107, from `.107`
+  #166/#170; reported in the swat-model #402 review). Under `carbon = 0` the `rtof` share went
+  to fresh residue and the rest to active humus. Now:
+  - `org_n` is urea-type N (urea, the urea part of UAN). It is hydrolyzed to ammonium the day it
+    is applied, for every `carbon` value; `rtof` is not used. Under `carbon = 2` the urea carbon
+    (C:N 0.43) is added to the day's soil CO₂ (`hsc_d%rsp_c`).
+  - `org_p` (it should be 0 for a mineral fertilizer) goes to stable humus P (`hsta%p`) under
+    `carbon = 0` and to `tot%p` under `carbon = 2`.
+  - `fert_parm_read` writes a warning to `diagnostics.out` for any entry with `org_n` above
+    0.466 (more than urea's N fraction) or any `org_p`, and tells the user to move manures and
+    organic fertilizers to `manure_om.frt` and apply them with `manu`. That advice is incomplete:
+    `manu` finds its product by name in `manure_db.frt` (KD-108, open). The old warning (nutrient fractions
+    summing below 0.999 means organic matter) is gone: a mineral fertilizer's fractions need not
+    sum to 1.
+  - Reference data: manures removed from both `fertilizer.frt` files; `urea` and `46_00_00`
+    written as `org_n` 0.46; `uan_28`, `uan_30`, `uan_32` added; `10_10_10` `min_p` 0.44 →
+    0.044 (part 3 of §2.2).
+- **Ponded water gets fertilizer under every `carbon` value (PR #190, `pl_fert_wet`; KD-035).**
+  A gate left from `.79` added fertilizer to ponded water (wetlands, paddies) only under
+  `carbon = 2`. It now always does; `org_n` goes to ammonia N in the water, `org_p` to sediment P,
+  and under `carbon = 2` the urea carbon to soil CO₂.
+- **Manure allocation works (PR #192, `mallo_control` and three related files; KD-106).** The
+  `.107` fix (#167/#171) made the feature apply manure for the first time; the rest is fixed
+  here. A decision-table `manure_demand` action read the HRU's table slots with the `lum.dtl`
+  position (out of bounds: Debug stops at once, Release segfaulted); the `mgt_out` line used a
+  stale plant index (crash with `mgtout = y`); `stor_init` was read but unused, and storage was
+  zeroed every day, so manure could only be applied on the 1st of a month; `stor_max` was not
+  enforced; tons and t/ha were mixed (`app_t_ha × area` tons are now withdrawn from storage, and
+  pl_manure gets kg/ha); the `const2` application limit never counted applications; and the
+  monthly and yearly output now show end-of-period storage. Test deck (Clayton with one demand):
+  10 t/ha on 1, 2 and 3 April, then the 5.63 t/ha left in storage on 4 April.
+
+#### 2. swat-model `dev`, 2026-12-09 to 2026-12-14
+
+- **`plants.plt` in one 58-column layout, stop on a bad line
+  ([#387](https://github.com/swat-model/swatplus/pull/387), Taci Ugraskan).** The reader now
+  expects the same 58 columns (1–53, three lignin columns, `class`, description) for every
+  `carbon` value; the lignin columns are used only under `carbon = 2`. Through `.110` a
+  `carbon ≠ 2` deck used a 55-column layout without lignin. A NAM deck (`codes.bsn event ≠ 0`)
+  may still use the older 55-column NAM layout; it gets lignin 0.12 and `plant_db` defaults
+  for columns 28, 50, 52 and 53. A line that does not read (wrong column count, text in a number
+  column, or a decimal in `days_mat` or `yrs_mat`) now stops the run and names the plant; before,
+  the read error was ignored and the plant ran on defaults from the failing column on. This
+  fixes KD-103: `Osu_1hru/plants.plt` was rewritten in the new layout with whole-number
+  `days_mat`, and its plants load for the first time (part 3). `class` is also stored as the
+  plant class used by calibration conditions (`pl_class`) for every deck, not only NAM decks.
+- **Output guards per table ([#398](https://github.com/swat-model/swatplus/pull/398), Yoel
+  Sevi; comments by Celray James Chawanda).** `lsu_output`, `hru_carbon_output` and
+  `lsu_carbon_output` sum each table's totals only when that table is printed. No output change
+  intended; none seen (part 3).
+- **Channel sediment-budget output (Taci Ugraskan,
+  [#368](https://github.com/swat-model/swatplus/pull/368),
+  [#370](https://github.com/swat-model/swatplus/pull/370); merged as direct commits).** The
+  `ch_sedbud` and `chanbud_order` headers gain the `ob_days` column that `.107` added to the
+  rows (KD-072): from `ebank_t` on, every column was under the wrong label. `basin_sedbud_output`
+  now runs only when the model has channels, so a deck without channels no longer writes stray
+  `fort.3152`–`fort.3155` files.
+- **Build ([#367](https://github.com/swat-model/swatplus/pull/367), Elio-SiChien).** The
+  floating-point trap and run-time check flags of the Windows GNU build move to Debug, as on
+  Linux and macOS. The Windows gnu Release zip no longer stops on a floating-point exception.
+- [#401](https://github.com/swat-model/swatplus/pull/401) is CSU's `fix_check_inputs` (in `main`
+  since `.107`); its two review commits (`glob.escape`, `--self-test`) arrive here. `test/` only.
+
+#### 3. Effect on output: measured
+
+`.110` and `.111` were built from their tags (gfortran 15.2, Release). The shipped decks were
+run three ways, to separate code from data: `.110` on `.110` data, `.111` on `.110` data, and
+`.111` on `.111` data. The CSU validation decks were run on the same inputs (their `plants.plt`
+converted to the 58-column layout, as for `.110`). Output files were compared with line 1
+skipped.
+
+| Deck | `.110` → `.111` |
+|---|---|
+| refdata Ames_sub1 | Identical (all 25 files), with either deck version. Its `fert` lines name `null` (KD-074), so no `fertilizer.frt` row is read; the renamed `18_46_00` is in schedule `mgt_05`, which no land use runs. `diagnostics.out` loses the 11 old "fractions sum to" warnings |
+| refdata Clayton | Identical (all 23 files), with either deck version. It applies only `mi_n` and `mi_p` (pure mineral N and P) |
+| refdata Osu_1hru (paddy rice) | `.111` code cannot run the `.110` deck (55-column `plants.plt`), nor `.110` code the `.111` deck, so code and data move together. 30 of 43 files differ. The rice parameters load for the first time (KD-103): average yield 0.79 → 1,826 kg/ha a year (1.3–3.5 t/ha per harvest), plant N uptake 0.1 → 22.9 kg/ha, aeration-stress days 113 → 0, N-stress days 0 → 33, temperature-stress days 31 → 13. Plant transpiration 167 → 380 mm/yr, soil evaporation 291 → 197, surface runoff 639 → 559, water yield 640 → 560. Most harvests still come at 5–19% of heat units, several on 1 January, and the decision table still issues a planting every day of the season (about 2,058, as in `.110`): the deck's management needs review now that its plants load |
+| Mead US-Ne1, US-Ne2, US-Ne3 and Riesel (CSU validation decks, not shipped) | Identical (all 27, 27, 27 and 25 files) |
+| Goodwater Creek Field 1 (CSU validation deck, not shipped) | Identical scores (wheat 1.42, corn 4.56, soybean 1.97 t/ha; weir bias −5.4%). It applies only pure mineral N and P |
+
+The `.110` runs reproduced the `.110` scores in §4 `.110` exactly.
+
+#### 4. Moving a deck from `.110` to `.111`
+
+- **`plants.plt` must have 58 columns for every `carbon` value** (swat-model #387). A
+  `carbon = 0` deck in the `.110` 55-column layout stops with "plants.plt could not be read":
+  add `avg_lig_frac`, `ab_lig_frac` and `bg_lig_frac` after column 53 (any value; read but not
+  used unless `carbon = 2`). Write `days_mat` and `yrs_mat` as whole numbers. A deck that ran
+  before may have been running on default plant parameters (KD-103); compare its results.
+- **`fertilizer.frt` `org_n` is now urea-type N.** It reaches the soil as ammonium the day it is
+  applied, under every `carbon` value. A deck whose own `fertilizer.frt` carries manures or other
+  organic fertilizers with `org_n` or `org_p` gets a warning for each such row, and that organic
+  N now acts as ammonium: move those entries to `manure_db.frt` (with their `manure_om.frt`
+  composition) and apply them with `manu`.
+  Urea written as `min_n` with `nh3_n` 1 gives the same N as `org_n` 0.46; `org_n` adds the CO₂.
+- Decks fertilizing ponded water under `carbon = 0` now add that fertilizer (KD-035).
+- Decks using manure allocation (`manure_allo.mnu`): results before `.111` should not be used
+  (crashes, and manure only on the 1st of a month); set `stor_init` and `stor_max` deliberately,
+  as both now apply.
+- `ch_sedbud` and `chanbud_order` files have one more labelled column; scripts that read them by
+  position were reading mislabelled columns before.
+
+#### 5. Status at `.111` of defects open at `.110`
+
+| Defect | Status at `.111` |
+|---|---|
+| KD-035 `pl_fert_wet` gate | Fixed (PR #190) |
+| KD-072 `ch_sedbud` header one column short | Fixed (swat-model #368) |
+| KD-103 `Osu_1hru` plants never load | Fixed (swat-model #387: the deck in the 58-column layout, and the reader stops on a read error) |
+| KD-106 manure allocation | Fixed (PR #192) |
+| KD-107 (new) organic N and P from `fertilizer.frt` added 1.5× under `carbon = 2` | Entered `.107` (#166/#170), fixed here (PRs #189/#190) |
+| KD-074 Ames_sub1 `fert` lines name `null` | Still present. `.111` renamed `8_46_00` to `18_46_00` in `mgt_05`, but that name sits in the application-method column and the schedule is unused |
+| KD-104 `pl_manure` `rtof` share to `tot` under `carbon = 0` | Still present (`pl_manure` unchanged) |
+| KD-108 (new) `fert_parm_read` warning names `manure_om.frt` only | Entered here (PR #190) |
+| Other Open and Unverified rows | Unchanged: none of their files changed |
+
+---
+
+### [61.0.2.110-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.110-odav) — 2026-12-14
+
+**[PR #184](https://github.com/CSU-OWSI/swatplus/pull/184)** (`fix_leaf_gro_stress`) — *pl_leaf_gro: limit leaf-area growth by the most limiting stress*
+**[PR #185](https://github.com/CSU-OWSI/swatplus/pull/185)** (`fix_aeration_root_zone`) — *pl_waterup: compute aeration stress from the root zone, not the whole profile*
+**[PR #186](https://github.com/CSU-OWSI/swatplus/pull/186)** (`fix_aeration_root_zone`) — *pl_waterup: describe the per-layer aeration method, drop the EXPERIMENT label* (comments only)
+
+**Executables** — seven zips: linux gnu and ifx, windows gnu and ifx, mac x86_64 gnu and
+ifort, and **mac arm64 gnu**, which is back for the first time since `.106`.
+
+`.110` descends from `.109` (`main` at `e2b60cb`). The tag diff is exactly the three PRs:
+**2 source files, +35 / −5** (`pl_leaf_gro.f90`, `pl_waterup.f90`); no `refdata/` change. The
+two fixes ship together: the leaf fix alone lowered Goodwater winter wheat (see part 2), and
+the aeration fix is what lets it help. No swat-model `dev` work arrived. swat-model `dev` has
+moved from `6afbde2` to `07c72ce`, but what it gained is CSU's own `fix_manu_db`, `fix_prf_swc`
+and `fix_pl_waterup` (swat-model #399, #400, #405, all in `main` since `.107`/`.108`) and two
+commits by Taci Ugraskan on the channel sediment-budget output (`ob_days` in its headers;
+`basin_sedbud` printed only when channels exist). Those two are not in `.110`.
+
+#### 1. CSU changes
+
+- **Leaf-area growth limited by the most limiting stress (PR #184, `pl_leaf_gro`; KD-101).**
+  The daily LAI increment was multiplied by `Sqrt(strsw)`, water stress only, so temperature,
+  N, P, aeration and salt stress slowed biomass but never leaf growth. It now uses
+  `Sqrt(reg)`, as SWAT2012 `grow.f` did; `reg` is the minimum of the six stresses, set by
+  `pl_biomass_gro` earlier the same day. Present from the initial import (`df07e3f`,
+  2024-03-05).
+- **Aeration stress from the root zone, layer by layer (PRs #185, #186, `pl_waterup`;
+  KD-102).** Aeration stress was computed from the whole profile's water above field
+  capacity, `(sw − sumfc)/(sumul − sumfc)`. Water below the roots counted, and a dry layer
+  could cancel a saturated one. It is now the root-weighted mean of each rooted layer's own
+  saturation `(st − fc)/(ul − fc)`, limited to 0–1; the layer holding the root tip counts
+  for its rooted thickness, and layer 1 always counts. The stress formula and each plant's
+  `aeration` threshold are unchanged. Present from the initial import. PR #186 only rewrites
+  the comment.
+
+#### 2. Effect on output: measured
+
+`.109` and `.110` were built from their tags (gfortran 15.2, Release), plus `b33e608` (`.109`
+with PR #184 only) to separate the two fixes, and run on the same inputs. Output files were
+compared with line 1 skipped.
+
+| Deck | `.109` → `.110` (leaf fix alone, `b33e608`, in brackets) |
+|---|---|
+| refdata Ames_sub1 | Corn 14.35 → 14.26 t/ha (all from the leaf fix; no aeration stress). Plant transpiration 589 → 585 mm/yr, soil evaporation 463 → 466 |
+| refdata Clayton | Corn 13.43 → 13.09 t/ha (13.28), soybean 3.50 → 3.46 (3.33). Plant transpiration 412 → 407 mm/yr |
+| refdata Osu_1hru (paddy rice) | Rice 4.10 → 0.79 kg/ha (0.77; corrected 2026-12-17 from t/ha, the `hru_pw` yield column is kg/ha), peak LAI 4.87 → about 0.5. Plant transpiration 491 → 167 mm/yr, soil evaporation 165 → 291, water yield 548 → 640. **Not a test of rice:** this deck's `plants.plt` rows never load (KD-103), so the rice runs on `plant_db` defaults, including `aeration` 0.2 instead of the file's 1.0. Flooded, it is near total aeration stress (strsa ≈ 0.01) for about 100 days a season in every version. Before `.110` that stress cut only biomass; now it also stops leaf growth |
+| Mead US-Ne1, US-Ne2, US-Ne3 and Riesel (CSU validation decks, not shipped) | Small changes (21 of 26 files differ, 20 of 24 at Riesel). Soil-water RMSE .0492/.0459/.0492 → .0492/.0458/.0490; ET bias +.455/+.307/+.123 → +.451/+.304/+.122; corn −0.01 to −0.06 t/ha; Riesel runoff 188.9 mm/yr unchanged |
+| Goodwater Creek Field 1 (CSU validation deck, not shipped) | Wheat 0.35 → 1.42 t/ha (r with observed .76 → .60); corn 4.08 → 4.56 (r .78 → .84); soybean 1.46 → 1.97 (r .71 → .64). Aeration-stress days 49 → 3 a year. Weir runoff bias −6.4% → −5.4%; NSE yearly .713 → .718, monthly .794 → .796, daily .648 → .648. ET 702 → 700 mm/yr |
+
+The `.109` runs reproduced the `.109` scores in §4 `.109` exactly. The Goodwater values
+match those measured on the merge branch before the PRs (2026-12-10). There, the leaf fix
+without the aeration fix dropped wheat to 0.15 t/ha, which is why the two ship together.
+
+#### 3. Moving a deck from `.109` to `.110`
+
+- No input-format change; `.109` decks run unchanged.
+- Every deck with growing plants can change. Expect slightly lower yields and transpiration
+  where N, P or temperature stress is common (shipped decks: −0.6% to −2.5% corn), and higher
+  yields where wet subsoil caused aeration stress before (Goodwater). A crop under sustained
+  aeration stress (flooded crops with a low `aeration` threshold) now also loses leaf area,
+  and much more yield: check `aeration` for paddy and wetland crops.
+- Recalibrate plant parameters calibrated against `.109` or earlier, especially `lai_pot`,
+  `bm_e` and `aeration`.
+
+#### 4. Status at `.110` of defects open at `.109`
+
+Only `pl_leaf_gro.f90` and `pl_waterup.f90` changed: KD-101 and KD-102 are fixed, and no
+Open or Unverified row is in those files. KD-103 was found while measuring this release.
+It is open, and it affects the shipped Osu_1hru deck.
+
+---
 
 ### [61.0.2.109-odav](https://github.com/CSU-OWSI/swatplus/releases/tag/61.0.2.109-odav) — 2026-12-11
 
@@ -899,8 +1126,9 @@ check that stopped the run on any short line was commented out again by `9360565
 Shipped fixtures: `Ames_sub1` and `Clayton` were converted to 58 columns. In the conversion,
 corn and soybean `lmf_mat` and `rt_depco` were set to 0, so `plantparm_init`'s defaults
 (0.03, 0.2) apply, and `rsd_cov`/`bio_cov` went 0.34–0.53/0.05 → 0.75/0.1. `Osu_1hru` was not
-converted. It is still 54 columns with `carbon = 0`, and it now loads through the
-old-layout path with a warning.
+converted. It is still 54 columns with `carbon = 0`, and it now goes through the
+old-layout path with a warning. *(Corrected at `.110`: every one of its rows still fails to
+read, on the decimal `days_mat`, so its plants run on defaults; KD-103.)*
 
 `#293` also reads the lignin columns into `res_part_fracs` (structural = lignin/0.8,
 metabolic = the rest) for `cbn_rsd_transfer`. That is the only CENTURY-facing change in
@@ -5342,18 +5570,20 @@ explained by rename accounting:
 .68    d2dc2086  PR #103      .82   5e6aa058  PR #123      .95   a4466e89  PR #147      .107  2031db86  PR #171
 .69    d8f83eb4  PR #104      .83   4e40ddaa  PR #124      .96   918eb3b7  PR #148      .108  54d790d8  PR #177
 .70    77142b9b  PR #106      .84   4352ad41  CI commit                                 .109  d0ecbb55  PR #183
-.71    0a0fc387  PR #107
+.71    0a0fc387  PR #107                                                                .110  e2b60cb2  PR #186
 ```
 
 `.63`'s tag commit merges swat-model PR #151, which carries the same single commit as CSU PR #92.
 `.84`'s tag commit is a CI commit, so its executables are linked from PR #128. `.62` has no
 executables attached. `.107` had none when its section was written (its release build failed on
 an unacquired macOS runner; §4); it now has three zips (linux gnu and ifx, windows gnu). The
-windows/ifx build is published through `.83`, dropped from `.84`, and back from `.108`.
+windows/ifx build is published through `.83`, dropped from `.84`, and back from `.108`. mac arm64
+is missing from `.107`–`.109` and back at `.110`.
 
 **Sources.** Git history of `github.com/CSU-OWSI/swatplus` at `61.0.2.106-odav` (`dae283f`),
-`61.0.2.107-odav` (`2031db8`), `61.0.2.108-odav` (`54d790d`) and `61.0.2.109-odav` (`d0ecbb5`),
-and of `github.com/swat-model/swatplus` `dev` at `43ce545` (`.107`) and `6afbde2` (`.108`, `.109`).
+`61.0.2.107-odav` (`2031db8`), `61.0.2.108-odav` (`54d790d`), `61.0.2.109-odav` (`d0ecbb5`) and
+`61.0.2.110-odav` (`e2b60cb`), and of `github.com/swat-model/swatplus` `dev` at `43ce545` (`.107`),
+`6afbde2` (`.108`, `.109`) and `07c72ce` (`.110`).
 PR titles and bodies come from the GitHub REST API (`/repos/CSU-OWSI/swatplus/pulls` and
 `/repos/swat-model/swatplus/pulls`), and release assets from `/repos/CSU-OWSI/swatplus/releases`.
 Release bodies on GitHub still link `github.com/odav/swatplus`; the links here are rewritten to
@@ -5361,4 +5591,5 @@ CSU-OWSI. Descriptions of PRs with empty or one-line bodies were derived from th
 messages and diffs. Output effects are from code reading unless a section says otherwise; the
 model was run only where §4 says so. For `.107`, figures quoted from swat-model PR bodies (test
 cases, before/after values) are the PR authors' measurements; nothing was built or run for that
-edition. For `.109`, `.108` and `.109` were built from their tags and run (§4 `.109`, part 2).
+edition. For `.109`, `.108` and `.109` were built from their tags and run (§4 `.109`, part 2); for
+`.110`, `.109`, `b33e608` and `.110` (§4 `.110`, part 2).
