@@ -1,9 +1,9 @@
 # Output changes — CSU-OWSI/swatplus
 
 Ledger of every change, by release, that moves model output: from source code (part A) or
-from the shipped reference decks (part B). **As of `61.0.2.111-odav` (`574878c`, 2026-12-17).**
+from the shipped reference decks (part B). **As of `61.0.2.112-odav` (`e42aa44`, 2026-12-18).**
 
-Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04; `.108` rows added 2026-12-10; `.109` rows 2026-12-11; `.110` rows 2026-12-14; `.111` rows 2026-12-17). The text of
+Seeded from §2 of *CSU-OWSI swatplus releases `.60`–`.107`* (compiled 2026-12-04; `.108` rows added 2026-12-10; `.109` rows 2026-12-11; `.110` rows 2026-12-14; `.111` rows 2026-12-17; `.112` rows 2026-12-18). The text of
 each row is that document's; this file adds IDs, a kind, links to
 [`known_defects.md`](Known-Defects) and a measurement column.
 
@@ -168,6 +168,13 @@ each row is that document's; this file adds IDs, a kind, links to
 | OC-140 | .111 | #192 `fix_pl_manure` | fix | Decks using manure allocation | No out-of-bounds dtbl read or mgt_out crash; storage kept between days (stor_init, stor_max), tons/kg/ha consistent, const2 counted, end-of-period storage in monthly/yearly output | KD-106 | run: Clayton test deck, 10 t/ha on 1–3 April then 5.63 t/ha |
 | OC-141 | .111 | swat-model #387 | break + fix | Every deck (plants.plt format); Osu_1hru | One 58-column plants.plt layout for every carbon value (NAM 55-column still read); a line that does not read stops the run instead of running on defaults | KD-103 | run: .110 vs .111 (code and deck together). Osu_1hru rice 0.79 → 1,826 kg/ha a year, plant transpiration 167 → 380 mm/yr, soil evaporation 291 → 197, water yield 640 → 560 mm |
 | OC-142 | .111 | swat-model #368, #370 | fix | Decks printing channel sediment budgets | ob_days labelled in ch_sedbud/chanbud_order headers; basin_sedbud only with channels (no stray fort.3152–3155). Output files only | KD-072 | — |
+| OC-143 | .112 | #195 `fix_aeration_soil_temp` | change | Decks with crops under aeration stress | Aeration stress × 1 − 1/(1 + exp((T − 10)/2)), T the thickness-weighted root-zone soil temperature: none at or below 0 °C, half at 10 °C |  | run: .111 vs .112 (split by 74a1b43), Release. Ames_sub1, Osu_1hru, Mead US-Ne1/2/3 and Riesel unchanged; Clayton corn 13.085 → 13.097 t/ha, soybean 3.456 → 3.457, aeration-stress days 1.47 → 1.42 a year; Goodwater Field 1 wheat 1.42 → 1.43 t/ha, aeration-stress days 2.9 → 2.0 |
+| OC-144 | .112 | #194 `fix_cold_annual_dormancy` | change | Cold annuals with plants.plt gro_trig = thawed_gro (opt-in; no shipped HRU) | hru_control: dormant on days with mean air ≤ 0 °C or a frozen layer starting above 50 mm, active otherwise, heat units never reset; temp_gro keeps day-length dormancy |  | run: Goodwater Field 1, .112, wwht temp_gro vs thawed_gro: wheat 1.43 → 2.37 t/ha, r 0.59 → 0.16, NSE −0.77 → −0.03, heat-unit fraction 0.79 → 1.01, weir bias −5.4% → −6.2% |
+| OC-145 | .112 | #197 `fix_pl_fert` | fix | Decks with fertilizer.frt org_n > 0.466 or org_p > 0 | Warning text only: names manure_db.frt (with the manure_om.frt composition) | KD-108 | run: diagnostics.out wording only (Riesel, Osu_1hru) |
+| OC-146 | .112 | swat-model dev (Arnold `c48007c`) | change + defect | SWAT-deg channel decks | Bank-erosion critical velocity from vcr_coef × cov × 0.265·exp(0.021·clay) (was 0.8 × cov × 0.87·exp(0.0202·clay)); input w_yr used (was 0.02); flow ratio uses bankfull_flo × bankfull rate; bed erosion 0.00001·v/v_cr over half the length (was 0.0001·(v/v_cr)^bed_exp, full length) | KD-109; KD-066 (part) | run: Osu_1hru bank erosion 6.9e-5 → 2.1e-4 t/yr, channel sediment out +0.03% |
+| OC-147 | .112 | swat-model dev (Arnold `c48007c`) | change + defect | Decks with irr_demand actions; water allocation | irr_demand sets applied water and runoff from the demand for every source; channel-to-HRU irrigation moved to wallo_withdraw; outside sources read their om_osrc.wal row | KD-111, KD-112 | — (no shipped deck reaches it) |
+| OC-148 | .112 | swat-model dev (Arnold `c48007c`) | fix | Transplanted plants | Initial LAI from transplant.plt (line had been commented out; LAI started at 0) |  | — |
+| OC-149 | .112 | swat-model dev (Arnold `c48007c`) | change + defect | Decks printing channel sediment budgets | ch_sedbud and chanbud_order gain order, area, slope, vel_cr and channel count; December no longer counted twice in yearly totals; unlabelled INTEGER w_yr in the average-annual row. Output files only | KD-113 | — |
 
 ## B. Reference-data changes
 
@@ -206,6 +213,7 @@ not move, however large the diff.
 | RD-028 | .111 | Ames_sub1/fertilizer.frt; Clayton/fertilizer.frt (#189/#190 `fix_pl_fert`) | Ames_sub1, Clayton | No (in practice) | Manures removed; urea and 46_00_00 as org_n 0.46 (were min_n); uan_28/30/32 added (Ames); 10_10_10 min_p 0.44 → 0.044; Clayton or_n/or_p removed. Ames fert lines name null (KD-074); Clayton applies only mi_n/mi_p |
 | RD-029 | .111 | Ames_sub1/management.sch (#189/#190) | Ames_sub1 | No | 8_46_00 → 18_46_00 in mgt_05, which no land use runs; the name is in the application-method column (KD-074) |
 | RD-030 | .111 | Osu_1hru/plants.plt (swat-model #387) | Osu_1hru | Yes | 58-column layout, whole-number days_mat; columns 50/52/53 to plant_db defaults, lignin 0.12, class none. Plants load for the first time (KD-103); see OC-141 |
+| RD-031 | .112 | Ames_sub1/plants.plt; Clayton/plants.plt (#194 `fix_cold_annual_dormancy`) | Ames_sub1, Clayton | No (in practice) | wwht gro_trig temp_gro → thawed_gro; no HRU plants wwht (run: output identical) |
 
 > **Fixture retunes hidden in small diffs.** Six releases change `Ames_sub1`'s model inputs in
 > ways no PR title mentions: `.61` (`tn −0.5` in `carb_coefs.cbn`, one tenth of the code default,
